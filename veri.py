@@ -11,7 +11,7 @@ SINIF_ESLE = {
     "excavators": "makine",
     "EXCAVATORS": "makine",
     "dump truck": "kamyon",
-    "wheel loader": "yukleyici",
+    "wheel loader": "makine",
     "vest": "yelek",
     "person": "insan",
     "helmet": "baret",
@@ -108,9 +108,17 @@ def kutu_ekle(etiket_yolu, dosya, sinif, kutular, renk=None):
     _json_yaz(etiket_yolu, etiketler)
 
 
+def eksik_siniflar(etiket):
+    var = {b["sinif"] for b in etiket["kutular"]}
+    return [s for s in ("yelek", "makine") if s not in var]
+
+
 def etiket_ekle(klasor, dosya, sinif, renk=None):
     klasor = Path(klasor)
     img = cv2.imread(str(klasor / "secilen" / dosya))
+    for b in _json_oku(klasor / "etiketler.json")[dosya]["kutular"]:
+        x, y, w, h = b["kutu"]
+        cv2.rectangle(img, (x, y), (x + w, y + h), (255, 0, 0), 1)
     kutular = cv2.selectROIs(f"{sinif}: kutu ciz, Enter; bitince Esc", img, showCrosshair=False)
     cv2.destroyAllWindows()
     kutu_ekle(klasor / "etiketler.json", dosya, sinif, [tuple(k) for k in kutular], renk)

@@ -73,3 +73,17 @@ def test_bolumle_dengeli():
             n = sum(1 for k in sonuc.values() if k["bolum"] == bolum and k["makine_renk"] == r)
             assert n == 2
     assert veri.bolumle(et) == sonuc
+
+
+def test_yukleyici_makine_sayilir(tmp_path):
+    kok = coco_klasoru(tmp_path, "test", ["excavators", "wheel loader", "dump truck"],
+                       [("f.jpg", [(1, [0, 0, 4, 4]), (2, [1, 1, 2, 2])])])
+    k = next(veri.kayitlari_oku(kok, "excavators-czvg9", "test", goruntu=False))
+    assert [s for s, _ in k.kutular] == ["makine", "kamyon"]
+
+
+def test_eksik_siniflar():
+    assert veri.eksik_siniflar({"kutular": [{"sinif": "makine"}]}) == ["yelek"]
+    assert veri.eksik_siniflar({"kutular": [{"sinif": "yelek"}, {"sinif": "insan"}]}) == ["makine"]
+    assert veri.eksik_siniflar({"kutular": [{"sinif": "yelek"}, {"sinif": "makine"}]}) == []
+    assert veri.eksik_siniflar({"kutular": []}) == ["yelek", "makine"]

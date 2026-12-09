@@ -1,0 +1,202 @@
+[
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 53,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 72,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 551,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 584,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 629,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "uzak"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 855,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 941,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 1083,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 1308,
+  "isik": "los",
+  "makine_renk": "sari",
+  "durum": "uzak"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 1331,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "uzak"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 1383,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 1609,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 2019,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "excavators-czvg9",
+  "split": "train",
+  "image_id": 2028,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "uzak"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 6,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 21,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 222,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "uzak"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 284,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 386,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 539,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 563,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 576,
+  "isik": "los",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "train",
+  "image_id": 831,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "test",
+  "image_id": 53,
+  "isik": "golgeli",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ },
+ {
+  "kaynak": "construction-safety-gsnvb",
+  "split": "test",
+  "image_id": 76,
+  "isik": "aydinlik",
+  "makine_renk": "sari",
+  "durum": "yakin"
+ }
+]
