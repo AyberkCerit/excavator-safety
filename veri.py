@@ -1,0 +1,127 @@
+import json
+import tarfile
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+SINIF_ESLE = {
+    "excavators": "makine",
+    "EXCAVATORS": "makine",
+    "dump truck": "kamyon",
+    "wheel loader": "yukleyici",
+    "vest": "yelek",
+    "person": "insan",
+    "helmet": "baret",
+}
+
+
+@dataclass
+class Kayit:
+    kaynak: str
+    split: str
+    image_id: int
+    dosya: str
+    goruntu: np.ndarray | None
+    kutular: list
+
+
+def arsiv_indir(repo, hedef):
+    hedef = Path(hedef)
+    ad = repo.split("/")[-1]
+    klasor = hedef / ad
+    if klasor.exists():
+        return klasor
+    arsiv = hedef / f"{ad}.tar.gz"
+    if not arsiv.exists():
+        url = f"https://huggingface.co/datasets/{repo}/resolve/main/dataset.tar.gz"
+        urllib.request.urlretrieve(url, arsiv)
+    with tarfile.open(arsiv) as t:
+        t.extractall(klasor, filter="data")
+    return klasor
+
+
+def kayitlari_oku(klasor, kaynak, split, goruntu=True):
+    ann = next(Path(klasor).rglob(f"{split}/_annotations.coco.json"))
+    coco = json.loads(ann.read_text(encoding="utf-8"))
+    adlar = {c["id"]: c["name"] for c in coco["categories"]}
+    kutular = {}
+    for a in coco["annotations"]:
+        sinif = SINIF_ESLE.get(adlar[a["category_id"]])
+        if sinif:
+            kutu = tuple(int(round(v)) for v in a["bbox"])
+            kutular.setdefault(a["image_id"], []).append((sinif, kutu))
+    for im in coco["images"]:
+        bgr = cv2.imread(str(ann.parent / im["file_name"])) if goruntu else None
+        yield Kayit(kaynak, split, im["id"], im["file_name"], bgr, kutular.get(im["id"], []))
+
+
+def kontak_sayfasi(kayitlar, cikti, sutun=8, boyut=160):
+    satir = (len(kayitlar) + sutun - 1) // sutun
+    sayfa = np.zeros((satir * boyut, sutun * boyut, 3), np.uint8)
+    for i, k in enumerate(kayitlar):
+        r, c = divmod(i, sutun)
+        kucuk = cv2.resize(k.goruntu, (boyut, boyut), interpolation=cv2.INTER_AREA)
+        cv2.putText(kucuk, f"{k.kaynak[:3]}:{k.split}:{k.image_id}", (3, 14),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1, cv2.LINE_AA)
+        sayfa[r * boyut:(r + 1) * boyut, c * boyut:(c + 1) * boyut] = kucuk
+    Path(cikti).parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(cikti), sayfa)
+
+
+def _json_oku(yol):
+    yol = Path(yol)
+    return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+
+
+def _json_yaz(yol, veri):
+    Path(yol).write_text(json.dumps(veri, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def secilenleri_kaydet(secim, ham, hedef):
+    hedef = Path(hedef)
+    (hedef / "secilen").mkdir(parents=True, exist_ok=True)
+    etiket_yolu = hedef / "etiketler.json"
+    etiketler = _json_oku(etiket_yolu)
+    for s in _json_oku(secim):
+        k = next(k for k in kayitlari_oku(Path(ham) / s["kaynak"], s["kaynak"], s["split"])
+                 if k.image_id == s["image_id"])
+        ad = f"{s['kaynak']}_{s['image_id']}.png"
+        cv2.imwrite(str(hedef / "secilen" / ad), k.goruntu)
+        renk = s.get("makine_renk")
+        kutular = [{"sinif": sinif, "renk": renk if sinif == "makine" else None,
+                    "kutu": list(kutu)} for sinif, kutu in k.kutular]
+        eski = etiketler.get(ad, {})
+        kutular += [b for b in eski.get("kutular", []) if b not in kutular]
+        etiketler[ad] = {**eski, **{x: s[x] for x in s if x != "image_id"},
+                         "image_id": s["image_id"], "kutular": kutular}
+    _json_yaz(etiket_yolu, etiketler)
+
+
+def kutu_ekle(etiket_yolu, dosya, sinif, kutular, renk=None):
+    etiketler = _json_oku(etiket_yolu)
+    for kutu in kutular:
+        etiketler[dosya]["kutular"].append(
+            {"sinif": sinif, "renk": renk, "kutu": [int(v) for v in kutu]})
+    _json_yaz(etiket_yolu, etiketler)
+
+
+def etiket_ekle(klasor, dosya, sinif, renk=None):
+    klasor = Path(klasor)
+    img = cv2.imread(str(klasor / "secilen" / dosya))
+    kutular = cv2.selectROIs(f"{sinif}: kutu ciz, Enter; bitince Esc", img, showCrosshair=False)
+    cv2.destroyAllWindows()
+    kutu_ekle(klasor / "etiketler.json", dosya, sinif, [tuple(k) for k in kutular], renk)
+
+
+def bolumle(etiketler):
+    sonuc = {k: dict(v) for k, v in etiketler.items()}
+    gruplar = {}
+    for ad in sorted(sonuc):
+        gruplar.setdefault(sonuc[ad].get("makine_renk"), []).append(ad)
+    for adlar in gruplar.values():
+        for i, ad in enumerate(adlar):
+            sonuc[ad]["bolum"] = "ayar" if i % 2 == 0 else "olcum"
+    return sonuc
