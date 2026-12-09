@@ -137,3 +137,22 @@ def ayir(yelek_maske, makine_maske, sekil):
             continue
         yelekler.append(b)
     return yelekler, makineler
+
+
+def yelekleri_bol(yelek, tepe_orani=0.6):
+    maske = yelek.maske
+    mesafe = cv2.distanceTransform(maske, cv2.DIST_L2, 5)
+    tepe = (mesafe > tepe_orani * mesafe.max()).astype(np.uint8) * 255
+    n, isaret = cv2.connectedComponents(tepe)
+    if n - 1 <= 1:
+        return [yelek]
+
+    isaret = isaret + 1
+    isaret[(maske > 0) & (tepe == 0)] = 0
+    isaret = cv2.watershed(cv2.cvtColor(maske, cv2.COLOR_GRAY2BGR), isaret.astype(np.int32))
+
+    parcalar = []
+    for i in range(2, n + 1):
+        parca = ((isaret == i) & (maske > 0)).astype(np.uint8) * 255
+        parcalar.extend(bilesenler(parca, 1))
+    return parcalar
