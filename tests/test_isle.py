@@ -11,7 +11,8 @@ PROFILLER = {
     "makine": [pl.RenkProfili("sari", (20, 100, 100), (28, 255, 255))],
 }
 MAKINE = (100, 300, 200, 150)
-ESKI_SEKIL = pl.SekilEsikleri(yelek_min_oran=0.0002, yelek_max_oran=0.02, yelek_min_dikeylik=0.8)
+ESKI_SEKIL = pl.SekilEsikleri(yelek_min_oran=0.0002, yelek_max_oran=0.02, yelek_min_dikeylik=0.8,
+                              yelek_birlestirme=0.0, makine_birlestirme=0.0)
 MEKANIK = dict(sekil=ESKI_SEKIL, watershed=True, yelek_kapama=1, makine_kapama=1)
 
 
@@ -169,3 +170,12 @@ def test_demo_profilin_yanindaki_modeli_kullanir(tmp_path, capsys):
     pl.modeli_kaydet({"makine": np.zeros((30, 32, 32), np.float32)}, tmp_path / "renk_modeli.npz")
     assert demo.main([str(tmp_path / "s.png"), "--cikti", str(tmp_path / "c"), "--profil", str(profil)]) == 0
     assert "belirsiz" in capsys.readouterr().out
+
+
+def test_isle_yelek_onceligi():
+    genis = {"yelek": PROFILLER["yelek"], "makine": [pl.RenkProfili("genis", (20, 100, 100), (40, 255, 255))]}
+    bgr = sahne(yelek_x=300, yelek_boy=(50, 60))
+    yok = pl.isle(bgr, pl.Ayar(profiller=genis, yelek_onceligi=False))
+    assert yok.yelekler == []
+    var = pl.isle(bgr, pl.Ayar(profiller=genis, yelek_onceligi=True))
+    assert len(var.yelekler) == 1 and len(var.makineler) == 1

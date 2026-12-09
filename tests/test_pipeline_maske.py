@@ -151,7 +151,7 @@ def test_birlestir_uzak_parcalar_ayri():
 def test_ayir_kucuk_parcalari_birlestirip_tutar():
     yelek_m = parcali_maske(4)
     makine_m = np.zeros_like(yelek_m)
-    sekil = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5)
+    sekil = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5, yelek_birlestirme=0.0)
     assert pl.ayir(yelek_m, makine_m, sekil)[0] == []
     birlesik = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5, yelek_birlestirme=0.5)
     assert len(pl.ayir(yelek_m, makine_m, birlesik)[0]) == 1

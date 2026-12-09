@@ -124,3 +124,15 @@ Proje/
 ## 12. Açık sorular
 
 - Sunumun kesin tarihi (14. mü 15. hafta mı). Plan bu tarihe göre geriye doğru dağıtılacak.
+
+## Değişiklik (2026-12-09): ayar ve ölçüm büyük setlere taşındı
+
+İlk ölçümde yelek isabeti %15 çıktı. Teşhis: 12 karelik ayar bölümü eşikleri ezberliyordu, ayrıca reflektör şeritler yelekleri parçalıyordu. Ayberk'in onayıyla:
+
+- **Yelek tespiti** construction-safety setinde ayarlanır (train, 988 kare) ve ölçülür (valid + test, 207 kare, 268 yelek).
+- **Makine tespiti** excavators setinde ayarlanır (train) ve ölçülür (valid + test). Yalnızca sarı gövdeli makinesi olan, kamyonsuz kareler (861 / 107).
+- Seçilen 24 kare iki büyük setten de çıkarılır ve yalnızca **uyarı** (mesafe) ölçümüne kalır.
+- Ayar setinin yarısından renk modeli (histogram geri izdüşümü) kurulur, diğer yarısından 300 karede parametreler taranır. Son model, ayar setinin tamamından kurulur.
+- Yeni adımlar: parça birleştirme (boyut süzgecinden önce), histogram geri izdüşümü.
+- Yeni ölçüt: **çalışan bulundu** (tespit ile gerçek yelek kutusunun merkezlerinden biri ötekinin içinde). Kutu örtüşmesi ölçütüyle (IoU ≥ 0.3) birlikte raporlanır.
+- Seçilen 24 kareye eşik ayarı sırasında iki kez bakıldı; raporda belirtilir.

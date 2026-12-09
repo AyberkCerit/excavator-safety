@@ -164,12 +164,12 @@ def bilesenler(maske, min_alan):
 @dataclass
 class SekilEsikleri:
     makine_min_oran: float = 0.02
-    yelek_min_oran: float = 0.003
+    yelek_min_oran: float = 0.002
     yelek_max_oran: float = 0.2
     yelek_min_dikeylik: float = 0.5
     cakisma_max: float = 0.5
-    yelek_birlestirme: float = 0.0
-    makine_birlestirme: float = 0.0
+    yelek_birlestirme: float = 0.25
+    makine_birlestirme: float = 0.25
     parca_min_oran: float = 0.0002
 
 
@@ -305,10 +305,11 @@ class Ayar:
     tehlike: float = 1.5
     on_isleme: bool = True
     watershed: bool = False
-    yelek_kapama: float = 3.0
-    makine_kapama: float = 3.0
+    yelek_kapama: float = 1.0
+    makine_kapama: float = 1.0
     oranlar: dict | None = None
-    oran_esikleri: dict = field(default_factory=lambda: {"yelek": 0.5, "makine": 0.3})
+    yelek_onceligi: bool = True
+    oran_esikleri: dict = field(default_factory=lambda: {"yelek": 0.4, "makine": 0.4})
     mod: str = "dis"
     cokgenler: dict | None = None
 
@@ -349,6 +350,8 @@ def isle(goruntu, ayar):
     # Maske
     yelek_m = renk_maskesi(yumusak, ayar, "yelek")
     makine_m = renk_maskesi(yumusak, ayar, "makine")
+    if ayar.yelek_onceligi:
+        makine_m = cv2.bitwise_and(makine_m, cv2.bitwise_not(yelek_m))
     if ayar.mod == "makine_ustu":
         makine_m = np.zeros_like(makine_m)
     k = cekirdek_boyu(bgr)
