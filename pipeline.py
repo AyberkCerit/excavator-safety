@@ -156,3 +156,34 @@ def yelekleri_bol(yelek, tepe_orani=0.6):
         parca = ((isaret == i) & (maske > 0)).astype(np.uint8) * 255
         parcalar.extend(bilesenler(parca, 1))
     return parcalar
+
+
+def en_yakin(yelek, makine_maske):
+    if not makine_maske.any():
+        return float("inf"), None, None
+    kaynak = np.where(makine_maske > 0, 0, 255).astype(np.uint8)
+    mesafe, etiket = cv2.distanceTransformWithLabels(
+        kaynak, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    ys, xs = np.nonzero(yelek.maske)
+    i = int(np.argmin(mesafe[ys, xs]))
+    makine_pikselleri = np.argwhere(kaynak == 0)
+    my, mx = makine_pikselleri[etiket[ys[i], xs[i]] - 1]
+    return float(mesafe[ys[i], xs[i]]), (int(xs[i]), int(ys[i])), (int(mx), int(my))
+
+
+def seviye(norm, dikkat=3.0, tehlike=1.5):
+    if norm <= tehlike:
+        return "tehlike"
+    if norm <= dikkat:
+        return "dikkat"
+    return "guvenli"
+
+
+def cokgen_seviyesi(yelek, dikkat, tehlike):
+    x, y, w, h = yelek.kutu
+    nokta = (float(x + w / 2), float(y + h - 1))
+    if cv2.pointPolygonTest(tehlike.reshape(-1, 1, 2), nokta, False) >= 0:
+        return "tehlike"
+    if cv2.pointPolygonTest(dikkat.reshape(-1, 1, 2), nokta, False) >= 0:
+        return "dikkat"
+    return "guvenli"
