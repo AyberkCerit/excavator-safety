@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 
 import pipeline as pl
+from test_isle import ESKI_SEKIL
 
 SARI = pl.RenkProfili("sari", (20, 100, 100), (30, 255, 255))
 TURUNCU = pl.RenkProfili("turuncu", (5, 100, 100), (15, 255, 255))
@@ -79,7 +80,7 @@ def test_ayir_makine_ve_yelek():
     yelek = (450, 350, 20, 30)
     makine_m = dikdortgen_maske(boy, [makine])
     yelek_m = dikdortgen_maske(boy, [makine, yelek])
-    yelekler, makineler = pl.ayir(yelek_m, makine_m, pl.SekilEsikleri())
+    yelekler, makineler = pl.ayir(yelek_m, makine_m, ESKI_SEKIL)
     assert [b.kutu for b in makineler] == [makine]
     assert [b.kutu for b in yelekler] == [yelek]
 
@@ -88,7 +89,7 @@ def test_ayir_yatay_lekeyi_yelek_saymaz():
     boy = (640, 640)
     makine_m = dikdortgen_maske(boy, [(100, 300, 200, 150)])
     yelek_m = dikdortgen_maske(boy, [(450, 350, 60, 15)])
-    yelekler, _ = pl.ayir(yelek_m, makine_m, pl.SekilEsikleri())
+    yelekler, _ = pl.ayir(yelek_m, makine_m, ESKI_SEKIL)
     assert yelekler == []
 
 
@@ -96,6 +97,14 @@ def test_ayir_kabindeki_operator():
     boy = (640, 640)
     makine_m = dikdortgen_maske(boy, [(100, 300, 200, 150)])
     yelek_m = dikdortgen_maske(boy, [(150, 320, 20, 30)])
-    yelekler, makineler = pl.ayir(yelek_m, makine_m, pl.SekilEsikleri())
+    yelekler, makineler = pl.ayir(yelek_m, makine_m, ESKI_SEKIL)
     assert len(makineler) == 1
     assert yelekler == []
+
+
+def test_profil_cikar_ton_suzgeci():
+    bgr = sahne([((20, 20, 30, 40), 10), ((50, 20, 30, 40), 35)])
+    turuncu = pl.profil_cikar([(bgr, (10, 10, 80, 60))], "turuncu", h_aralik=(0, 20))
+    yesil = pl.profil_cikar([(bgr, (10, 10, 80, 60))], "sy", h_aralik=(20, 50))
+    assert turuncu.alt[0] <= 10 <= turuncu.ust[0] < 20
+    assert 20 <= yesil.alt[0] <= 35 <= yesil.ust[0]

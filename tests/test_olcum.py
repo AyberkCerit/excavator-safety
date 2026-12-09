@@ -4,8 +4,7 @@ import cv2
 import pytest
 
 import olcum
-import pipeline as pl
-from test_isle import PROFILLER, sahne
+from test_isle import ayar, sahne
 
 
 def test_iou():
@@ -40,7 +39,7 @@ def test_degerlendir_sentetik(tmp_path):
             {"sinif": "yelek", "renk": None, "kutu": [10, 10, 20, 30]}]},
         "c.png": {"bolum": "ayar", "durum": "uzak", "makine_renk": "sari", "kutular": []},
     }
-    s = olcum.degerlendir(etiketler, tmp_path, pl.Ayar(profiller=PROFILLER))
+    s = olcum.degerlendir(etiketler, tmp_path, ayar())
 
     assert s["kare"] == 2
     assert s["makine"]["tp"] == 2 and s["makine"]["isabet"] == 1.0
@@ -55,7 +54,7 @@ def test_ablasyon_dort_satir(tmp_path):
     cv2.imwrite(str(tmp_path / "secilen" / "a.png"), sahne(yelek_x=310))
     etiketler = {"a.png": {"bolum": "olcum", "durum": "yakin", "makine_renk": "sari", "kutular": [
         {"sinif": "makine", "renk": "sari", "kutu": [100, 300, 200, 150]}]}}
-    satirlar = olcum.ablasyon(etiketler, tmp_path, pl.Ayar(profiller=PROFILLER))
+    satirlar = olcum.ablasyon(etiketler, tmp_path, ayar())
     assert [(r["on_isleme"], r["watershed"]) for r in satirlar] == [
         (True, True), (True, False), (False, True), (False, False)]
     assert all("yelek" in r["sonuc"] for r in satirlar)

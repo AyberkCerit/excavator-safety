@@ -11,16 +11,19 @@ PROFILLER = {
     "makine": [pl.RenkProfili("sari", (20, 100, 100), (28, 255, 255))],
 }
 MAKINE = (100, 300, 200, 150)
+ESKI_SEKIL = pl.SekilEsikleri(yelek_min_oran=0.0002, yelek_max_oran=0.02, yelek_min_dikeylik=0.8)
+MEKANIK = dict(sekil=ESKI_SEKIL, watershed=True, yelek_kapama=1, makine_kapama=1)
 
 
-def sahne(yelek_x=None, makine=True, olcek=1):
+def sahne(yelek_x=None, makine=True, olcek=1, yelek_boy=(20, 30)):
     hsv = np.zeros((640, 640, 3), np.uint8)
     hsv[..., 2] = 120
     if makine:
         x, y, w, h = MAKINE
         hsv[y:y + h, x:x + w] = (24, 220, 220)
     if yelek_x is not None:
-        hsv[350:380, yelek_x:yelek_x + 20] = (36, 220, 220)
+        w, h = yelek_boy
+        hsv[350:350 + h, yelek_x:yelek_x + w] = (36, 220, 220)
     bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
     if olcek != 1:
         bgr = cv2.resize(bgr, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_NEAREST)
@@ -28,7 +31,7 @@ def sahne(yelek_x=None, makine=True, olcek=1):
 
 
 def ayar(**k):
-    return pl.Ayar(profiller=PROFILLER, **k)
+    return pl.Ayar(profiller=PROFILLER, **{**MEKANIK, **k})
 
 
 def test_isle_yakin_tehlike():
@@ -94,7 +97,7 @@ def test_isle_makine_ustu_modu():
 def test_demo_bozuk_dosyayi_atlar(tmp_path, capsys):
     girdi = tmp_path / "girdi"
     girdi.mkdir()
-    cv2.imwrite(str(girdi / "sahne.png"), sahne(yelek_x=310))
+    cv2.imwrite(str(girdi / "sahne.png"), sahne(yelek_x=310, yelek_boy=(50, 60)))
     (girdi / "bozuk.png").write_bytes(b"bu bir resim degil")
     profil = tmp_path / "p.json"
     pl.profilleri_kaydet(PROFILLER, profil)
@@ -120,3 +123,21 @@ def test_demo_cokgen_dosyasi(tmp_path):
                      str(profil), "--mod", "makine_ustu", "--cokgen", str(cokgen)])
     assert kod == 0
     assert (tmp_path / "c" / "s_sonuc.png").exists()
+
+
+def serit_sahne():
+    hsv = np.zeros((640, 640, 3), np.uint8)
+    hsv[..., 2] = 120
+    hsv[300:420, 400:460] = (36, 220, 220)
+    hsv[350:362, 400:460] = (0, 0, 200)
+    x, y, w, h = MAKINE
+    hsv[y:y + h, x:x + w] = (24, 220, 220)
+    hsv[y + 70:y + 82, x:x + w] = (0, 0, 60)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+
+def test_isle_seritli_yelek_ve_makine_tek_parca():
+    parcali = pl.isle(serit_sahne(), ayar(watershed=False))
+    assert len(parcali.yelekler) == 2 and len(parcali.makineler) == 2
+    birlesik = pl.isle(serit_sahne(), ayar(watershed=False, yelek_kapama=4, makine_kapama=4))
+    assert len(birlesik.yelekler) == 1 and len(birlesik.makineler) == 1

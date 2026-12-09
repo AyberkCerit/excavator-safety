@@ -51,11 +51,13 @@ class RenkProfili:
     ust: tuple
 
 
-def profil_cikar(ornekler, ad, s_min=100, v_min=100, yuzdelik=(5, 95)):
+def profil_cikar(ornekler, ad, s_min=100, v_min=100, yuzdelik=(5, 95), h_aralik=(0, 180)):
     pikseller = []
     for bgr, (x, y, w, h) in ornekler:
         hsv = cv2.cvtColor(bgr[y:y + h, x:x + w], cv2.COLOR_BGR2HSV).reshape(-1, 3)
-        pikseller.append(hsv[(hsv[:, 1] >= s_min) & (hsv[:, 2] >= v_min)])
+        secim = (hsv[:, 1] >= s_min) & (hsv[:, 2] >= v_min)
+        secim &= (hsv[:, 0] >= h_aralik[0]) & (hsv[:, 0] < h_aralik[1])
+        pikseller.append(hsv[secim])
     p = np.concatenate(pikseller)
     h_alt, h_ust = np.percentile(p[:, 0], yuzdelik)
     s_alt = np.percentile(p[:, 1], yuzdelik[0])
@@ -99,6 +101,15 @@ class Bilesen:
     alan: int
 
 
+def kapat(maske, k, kat):
+    if kat <= 1:
+        return maske
+    k = int(k * kat)
+    k += 1 - k % 2
+    cekirdek = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+    return cv2.morphologyEx(maske, cv2.MORPH_CLOSE, cekirdek)
+
+
 def bilesenler(maske, min_alan):
     n, etiket, ist, _ = cv2.connectedComponentsWithStats(maske, connectivity=8)
     sonuc = []
@@ -112,9 +123,9 @@ def bilesenler(maske, min_alan):
 @dataclass
 class SekilEsikleri:
     makine_min_oran: float = 0.02
-    yelek_min_oran: float = 0.0002
-    yelek_max_oran: float = 0.02
-    yelek_min_dikeylik: float = 0.8
+    yelek_min_oran: float = 0.003
+    yelek_max_oran: float = 0.2
+    yelek_min_dikeylik: float = 0.5
     cakisma_max: float = 0.5
 
 
@@ -200,7 +211,9 @@ class Ayar:
     dikkat: float = 3.0
     tehlike: float = 1.5
     on_isleme: bool = True
-    watershed: bool = True
+    watershed: bool = False
+    yelek_kapama: float = 3.0
+    makine_kapama: float = 3.0
     mod: str = "dis"
     cokgenler: dict | None = None
 
@@ -239,6 +252,8 @@ def isle(goruntu, ayar):
         makine_m = np.zeros_like(makine_m)
     k = cekirdek_boyu(bgr)
     temiz_yelek, temiz_makine = temizle(yelek_m, k), temizle(makine_m, k)
+    temiz_yelek = kapat(temiz_yelek, k, ayar.yelek_kapama)
+    temiz_makine = kapat(temiz_makine, k, ayar.makine_kapama)
     yelekler, makineler = ayir(temiz_yelek, temiz_makine, ayar.sekil)
     if ayar.watershed:
         yelekler = [p for y in yelekler for p in yelekleri_bol(y)]
