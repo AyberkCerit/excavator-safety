@@ -133,3 +133,37 @@ def bolumle(etiketler):
         for i, ad in enumerate(adlar):
             sonuc[ad]["bolum"] = "ayar" if i % 2 == 0 else "olcum"
     return sonuc
+
+
+BUYUK_KAYNAK = {"yelek": "construction-safety-gsnvb", "makine": "excavators-czvg9"}
+BUYUK_BOLUM = {"ayar": ("train",), "olcum": ("valid", "test")}
+
+
+def sari_mi(bgr, kutu, h_aralik=(12, 30), oran=0.5):
+    x, y, w, h = kutu
+    hsv = cv2.cvtColor(bgr[y:y + h, x:x + w], cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    doygun = hsv[(hsv[:, 1] >= 80) & (hsv[:, 2] >= 80)]
+    if len(doygun) < 0.1 * len(hsv):
+        return False
+    return np.mean((doygun[:, 0] >= h_aralik[0]) & (doygun[:, 0] < h_aralik[1])) >= oran
+
+
+def buyuk_set(ham, sinif, bolum, haric=()):
+    kaynak = BUYUK_KAYNAK[sinif]
+    secilen = []
+    for split in BUYUK_BOLUM[bolum]:
+        for k in kayitlari_oku(Path(ham) / kaynak, kaynak, split):
+            if (kaynak, split, k.image_id) in haric:
+                continue
+            if sinif == "makine":
+                siniflar = [s for s, _ in k.kutular]
+                if "kamyon" in siniflar or "makine" not in siniflar:
+                    continue
+                if not all(sari_mi(k.goruntu, b) for s, b in k.kutular if s == "makine"):
+                    continue
+            secilen.append(k)
+    return secilen
+
+
+def secim_haric(secim_yolu):
+    return {(s["kaynak"], s["split"], s["image_id"]) for s in _json_oku(secim_yolu)}
