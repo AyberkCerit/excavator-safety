@@ -1,6 +1,7 @@
 import json
 
 import cv2
+import numpy as np
 import pytest
 
 import olcum
@@ -86,3 +87,36 @@ def test_renk_modeli_makineden_insan_kutularini_cikarir(tmp_path):
     izdusum = pl.geri_izdusum(bgr, model["makine"], esik=0.01)
     assert (izdusum[355:375, 155:165] == 0).all()
     assert (izdusum[310:340, 200:290] == 255).all()
+
+
+def test_calisan_olcutu_parcayi_sayar():
+    gercek = [(100, 100, 40, 60)]
+    parca = [(105, 140, 30, 15)]
+    assert olcum.eslestir(parca, gercek)[0] == 0
+    assert olcum.calisan_bulundu(parca, gercek) == 1
+    assert olcum.calisan_bulundu([(300, 300, 10, 10)], gercek) == 0
+
+
+def kayitlar_sentetik():
+    from veri import Kayit
+    return [Kayit("k", "train", i, f"{i}.png", sahne(yelek_x=x),
+                  [("makine", (100, 300, 200, 150)), ("yelek", (x, 350, 20, 30))])
+            for i, x in enumerate((310, 600))]
+
+
+def test_kayit_degerlendir():
+    r = olcum.kayit_degerlendir(kayitlar_sentetik(), ayar())
+    assert r["kare"] == 2
+    assert r["yelek"]["tp"] == 2 and r["makine"]["tp"] == 2
+    assert r["calisan"] == {"bulunan": 2, "toplam": 2, "oran": 1.0}
+
+
+def test_kayitlardan_model_insanlari_cikarir():
+    k = kayitlar_sentetik()[0]
+    k.kutular[1] = ("yelek", (150, 350, 20, 30))
+    k.goruntu[350:380, 150:170] = cv2.cvtColor(
+        np.full((30, 20, 3), (36, 220, 220), np.uint8), cv2.COLOR_HSV2BGR)
+    model = olcum.kayitlardan_model([k])
+    izdusum = pl.geri_izdusum(pl.yumusat(pl.on_isle(k.goruntu)[0]), model["makine"], esik=0.01)
+    assert (izdusum[355:375, 155:165] == 0).all()
+    assert model["yelek"].max() > 0.5

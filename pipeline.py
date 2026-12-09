@@ -168,17 +168,69 @@ class SekilEsikleri:
     yelek_max_oran: float = 0.2
     yelek_min_dikeylik: float = 0.5
     cakisma_max: float = 0.5
+    yelek_birlestirme: float = 0.0
+    makine_birlestirme: float = 0.0
+    parca_min_oran: float = 0.0002
+
+
+def _yakin(a, b, oran):
+    ax, ay, aw, ah = a.kutu
+    bx, by, bw, bh = b.kutu
+    dx = max(0, max(ax, bx) - min(ax + aw, bx + bw))
+    dy = max(0, max(ay, by) - min(ay + ah, by + bh))
+    olcu = oran * max(ah, bh)
+    return dx <= olcu and dy <= olcu
+
+
+def birlestir(parcalar, oran):
+    if oran <= 0 or len(parcalar) < 2:
+        return parcalar
+    ata = list(range(len(parcalar)))
+
+    def bul(i):
+        while ata[i] != i:
+            ata[i] = ata[ata[i]]
+            i = ata[i]
+        return i
+
+    for i in range(len(parcalar)):
+        for j in range(i + 1, len(parcalar)):
+            if _yakin(parcalar[i], parcalar[j], oran):
+                ata[bul(i)] = bul(j)
+    gruplar = {}
+    for i, p in enumerate(parcalar):
+        gruplar.setdefault(bul(i), []).append(p)
+
+    sonuc = []
+    for grup in gruplar.values():
+        maske = grup[0].maske.copy()
+        for p in grup[1:]:
+            maske |= p.maske
+        x0 = min(p.kutu[0] for p in grup)
+        y0 = min(p.kutu[1] for p in grup)
+        x1 = max(p.kutu[0] + p.kutu[2] for p in grup)
+        y1 = max(p.kutu[1] + p.kutu[3] for p in grup)
+        sonuc.append(Bilesen(maske, (x0, y0, x1 - x0, y1 - y0), sum(p.alan for p in grup)))
+    return sonuc
+
+
+def _nesneler(maske, min_oran, birlestirme, parca_min_oran):
+    toplam = maske.shape[0] * maske.shape[1]
+    parcalar = bilesenler(maske, min(min_oran, parca_min_oran) * toplam)
+    return [b for b in birlestir(parcalar, birlestirme) if b.alan >= min_oran * toplam]
 
 
 def ayir(yelek_maske, makine_maske, sekil):
     toplam = yelek_maske.shape[0] * yelek_maske.shape[1]
-    makineler = bilesenler(makine_maske, sekil.makine_min_oran * toplam)
+    makineler = _nesneler(makine_maske, sekil.makine_min_oran, sekil.makine_birlestirme,
+                          sekil.parca_min_oran)
     makine_alani = np.zeros_like(makine_maske)
     for m in makineler:
         makine_alani |= m.maske
 
     yelekler = []
-    for b in bilesenler(yelek_maske, sekil.yelek_min_oran * toplam):
+    for b in _nesneler(yelek_maske, sekil.yelek_min_oran, sekil.yelek_birlestirme,
+                       sekil.parca_min_oran):
         _, _, w, h = b.kutu
         if b.alan > sekil.yelek_max_oran * toplam:
             continue

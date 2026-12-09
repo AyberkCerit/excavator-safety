@@ -129,3 +129,29 @@ def test_oran_histogrami_seyrek_hucreyi_atar():
     bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
     oran = pl.oran_histogrami([(bgr, np.full((10, 10), 255, np.uint8))], min_sayi=101)
     assert oran.max() == 0
+
+
+def parcali_maske(boslik, boy=(640, 640)):
+    return dikdortgen_maske(boy, [(300, 300, 20, 20), (300, 320 + boslik, 20, 20), (300, 340 + 2 * boslik, 20, 20)])
+
+
+def test_birlestir_yakin_parcalar():
+    parcalar = pl.bilesenler(parcali_maske(4), 10)
+    assert len(parcalar) == 3
+    tek = pl.birlestir(parcalar, 0.5)
+    assert len(tek) == 1
+    assert tek[0].kutu == (300, 300, 20, 68) and tek[0].alan == 1200
+    assert len(pl.birlestir(parcalar, 0)) == 3
+
+
+def test_birlestir_uzak_parcalar_ayri():
+    assert len(pl.birlestir(pl.bilesenler(parcali_maske(100), 10), 0.5)) == 3
+
+
+def test_ayir_kucuk_parcalari_birlestirip_tutar():
+    yelek_m = parcali_maske(4)
+    makine_m = np.zeros_like(yelek_m)
+    sekil = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5)
+    assert pl.ayir(yelek_m, makine_m, sekil)[0] == []
+    birlesik = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5, yelek_birlestirme=0.5)
+    assert len(pl.ayir(yelek_m, makine_m, birlesik)[0]) == 1
