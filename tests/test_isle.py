@@ -141,3 +141,31 @@ def test_isle_seritli_yelek_ve_makine_tek_parca():
     assert len(parcali.yelekler) == 2 and len(parcali.makineler) == 2
     birlesik = pl.isle(serit_sahne(), ayar(watershed=False, yelek_kapama=4, makine_kapama=4))
     assert len(birlesik.yelekler) == 1 and len(birlesik.makineler) == 1
+
+
+def test_isle_geri_izdusum_makine():
+    bgr = sahne(yelek_x=310)
+    maske = np.zeros(bgr.shape[:2], np.uint8)
+    x, y, w, h = MAKINE
+    maske[y:y + h, x:x + w] = 255
+    oran = pl.oran_histogrami([(pl.yumusat(pl.on_isle(bgr)[0]), maske)])
+    s = pl.isle(bgr, ayar(oranlar={"makine": oran}))
+    assert len(s.makineler) == 1 and s.genel_seviye == "tehlike"
+    bos = pl.isle(bgr, ayar(oranlar={"makine": np.zeros_like(oran)}))
+    assert bos.makineler == [] and bos.genel_seviye == "belirsiz"
+
+
+def test_model_kaydet_yukle(tmp_path):
+    oran = np.random.default_rng(0).random((30, 32, 32)).astype(np.float32)
+    pl.modeli_kaydet({"makine": oran}, tmp_path / "m.npz")
+    geri = pl.modeli_yukle(tmp_path / "m.npz")
+    assert set(geri) == {"makine"} and np.array_equal(geri["makine"], oran)
+
+
+def test_demo_profilin_yanindaki_modeli_kullanir(tmp_path, capsys):
+    cv2.imwrite(str(tmp_path / "s.png"), sahne(yelek_x=310, yelek_boy=(50, 60)))
+    profil = tmp_path / "p.json"
+    pl.profilleri_kaydet(PROFILLER, profil)
+    pl.modeli_kaydet({"makine": np.zeros((30, 32, 32), np.float32)}, tmp_path / "renk_modeli.npz")
+    assert demo.main([str(tmp_path / "s.png"), "--cikti", str(tmp_path / "c"), "--profil", str(profil)]) == 0
+    assert "belirsiz" in capsys.readouterr().out

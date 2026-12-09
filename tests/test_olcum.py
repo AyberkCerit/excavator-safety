@@ -4,6 +4,7 @@ import cv2
 import pytest
 
 import olcum
+import pipeline as pl
 from test_isle import ayar, sahne
 
 
@@ -58,3 +59,30 @@ def test_ablasyon_dort_satir(tmp_path):
     assert [(r["on_isleme"], r["watershed"]) for r in satirlar] == [
         (True, True), (True, False), (False, True), (False, False)]
     assert all("yelek" in r["sonuc"] for r in satirlar)
+
+
+def test_renk_modeli_ve_birakarak(tmp_path):
+    (tmp_path / "secilen").mkdir()
+    etiketler = {}
+    for i, x in enumerate((310, 330, 350)):
+        cv2.imwrite(str(tmp_path / "secilen" / f"{i}.png"), sahne(yelek_x=x))
+        etiketler[f"{i}.png"] = {"bolum": "ayar", "durum": "yakin", "makine_renk": "sari", "kutular": [
+            {"sinif": "makine", "renk": "sari", "kutu": [100, 300, 200, 150]},
+            {"sinif": "yelek", "renk": None, "kutu": [x, 350, 20, 30]}]}
+    model = olcum.renk_modeli(etiketler, tmp_path, ["0.png", "1.png"])
+    assert set(model) == {"yelek", "makine"} and model["makine"].max() > 0.5
+    r = olcum.birakarak_degerlendir(etiketler, tmp_path, ayar(), siniflar=("makine",))
+    assert r["kare"] == 3 and r["makine"]["tp"] == 3 and r["yelek"]["tp"] == 3
+
+
+def test_renk_modeli_makineden_insan_kutularini_cikarir(tmp_path):
+    (tmp_path / "secilen").mkdir()
+    cv2.imwrite(str(tmp_path / "secilen" / "a.png"), sahne(yelek_x=150))
+    etiketler = {"a.png": {"bolum": "ayar", "durum": "yakin", "makine_renk": "sari", "kutular": [
+        {"sinif": "makine", "renk": "sari", "kutu": [100, 300, 200, 150]},
+        {"sinif": "yelek", "renk": None, "kutu": [150, 350, 20, 30]}]}}
+    model = olcum.renk_modeli(etiketler, tmp_path, ["a.png"])
+    bgr = pl.yumusat(pl.on_isle(cv2.imread(str(tmp_path / "secilen" / "a.png")))[0])
+    izdusum = pl.geri_izdusum(bgr, model["makine"], esik=0.01)
+    assert (izdusum[355:375, 155:165] == 0).all()
+    assert (izdusum[310:340, 200:290] == 255).all()

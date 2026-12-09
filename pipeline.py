@@ -87,6 +87,47 @@ def hsv_maske(bgr, profiller):
     return maske
 
 
+def _hucre(hsv, bolme):
+    h = hsv[..., 0].astype(np.intp) * bolme[0] // 180
+    s = hsv[..., 1].astype(np.intp) * bolme[1] // 256
+    v = hsv[..., 2].astype(np.intp) * bolme[2] // 256
+    return (h * bolme[1] + s) * bolme[2] + v
+
+
+def sayim(bgr, maske, bolme=(30, 32, 32)):
+    hucre = _hucre(cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV), bolme).ravel()
+    n = bolme[0] * bolme[1] * bolme[2]
+    sinif = np.bincount(hucre[maske.ravel() > 0], minlength=n)
+    return sinif, np.bincount(hucre, minlength=n)
+
+
+def oran_yap(sinif, tum, bolme=(30, 32, 32), min_sayi=20):
+    oran = np.where(tum >= min_sayi, sinif / np.maximum(tum, 1), 0)
+    return oran.reshape(bolme).astype(np.float32)
+
+
+def oran_histogrami(ornekler, bolme=(30, 32, 32), min_sayi=20):
+    sinif = tum = 0
+    for bgr, maske in ornekler:
+        s, t = sayim(bgr, maske, bolme)
+        sinif, tum = sinif + s, tum + t
+    return oran_yap(sinif, tum, bolme, min_sayi)
+
+
+def geri_izdusum(bgr, oran, esik=0.3):
+    hucre = _hucre(cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV), oran.shape)
+    return np.where(oran.ravel()[hucre] >= esik, 255, 0).astype(np.uint8)
+
+
+def modeli_kaydet(oranlar, yol):
+    np.savez_compressed(yol, **oranlar)
+
+
+def modeli_yukle(yol):
+    with np.load(yol) as d:
+        return {k: d[k] for k in d.files}
+
+
 def temizle(maske, k=None):
     k = k or cekirdek_boyu(maske)
     cekirdek = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
@@ -214,6 +255,8 @@ class Ayar:
     watershed: bool = False
     yelek_kapama: float = 3.0
     makine_kapama: float = 3.0
+    oranlar: dict | None = None
+    oran_esikleri: dict = field(default_factory=lambda: {"yelek": 0.5, "makine": 0.3})
     mod: str = "dis"
     cokgenler: dict | None = None
 
@@ -236,6 +279,12 @@ def bgr_yap(goruntu):
     return goruntu
 
 
+def renk_maskesi(bgr, ayar, sinif):
+    if ayar.oranlar and sinif in ayar.oranlar:
+        return geri_izdusum(bgr, ayar.oranlar[sinif], ayar.oran_esikleri[sinif])
+    return hsv_maske(bgr, ayar.profiller[sinif])
+
+
 def isle(goruntu, ayar):
     # Giriş
     bgr = bgr_yap(goruntu)
@@ -246,8 +295,8 @@ def isle(goruntu, ayar):
     yumusak = yumusat(on)
 
     # Maske
-    yelek_m = hsv_maske(yumusak, ayar.profiller["yelek"])
-    makine_m = hsv_maske(yumusak, ayar.profiller["makine"])
+    yelek_m = renk_maskesi(yumusak, ayar, "yelek")
+    makine_m = renk_maskesi(yumusak, ayar, "makine")
     if ayar.mod == "makine_ustu":
         makine_m = np.zeros_like(makine_m)
     k = cekirdek_boyu(bgr)

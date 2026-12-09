@@ -108,3 +108,24 @@ def test_profil_cikar_ton_suzgeci():
     yesil = pl.profil_cikar([(bgr, (10, 10, 80, 60))], "sy", h_aralik=(20, 50))
     assert turuncu.alt[0] <= 10 <= turuncu.ust[0] < 20
     assert 20 <= yesil.alt[0] <= 35 <= yesil.ust[0]
+
+
+def test_oran_histogrami_ve_geri_izdusum():
+    hsv = np.zeros((100, 200, 3), np.uint8)
+    hsv[:, :100] = (24, 220, 220)
+    hsv[:, 100:] = (18, 120, 200)
+    bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    maske = np.zeros((100, 200), np.uint8)
+    maske[:, :100] = 255
+    oran = pl.oran_histogrami([(bgr, maske)])
+    assert oran.shape == (30, 32, 32) and oran.max() == 1.0
+    sonuc = pl.geri_izdusum(bgr, oran, esik=0.5)
+    assert sonuc.dtype == np.uint8
+    assert (sonuc[:, :100] == 255).all() and (sonuc[:, 100:] == 0).all()
+
+
+def test_oran_histogrami_seyrek_hucreyi_atar():
+    hsv = np.full((10, 10, 3), (24, 220, 220), np.uint8)
+    bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    oran = pl.oran_histogrami([(bgr, np.full((10, 10), 255, np.uint8))], min_sayi=101)
+    assert oran.max() == 0

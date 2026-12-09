@@ -2,6 +2,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 import pipeline as pl
 
@@ -36,13 +37,46 @@ def _ozet(tp, fp, fn):
             "kesinlik": tp / (tp + fp) if tp + fp else 0.0}
 
 
-def degerlendir(etiketler, klasor, ayar, bolum="olcum"):
+def _kare_sayimi(klasor, ad, e):
+    bgr = pl.yumusat(pl.on_isle(cv2.imread(str(Path(klasor) / "secilen" / ad)))[0])
+    maskeler = {s: np.zeros(bgr.shape[:2], np.uint8) for s in ("yelek", "makine", "insan")}
+    for b in e["kutular"]:
+        x, y, w, h = b["kutu"]
+        hedef = "makine" if b["sinif"] == "makine" else "insan"
+        maskeler[hedef][y:y + h, x:x + w] = 255
+        if b["sinif"] == "yelek":
+            maskeler["yelek"][y:y + h, x:x + w] = 255
+    maskeler["makine"][maskeler["insan"] > 0] = 0
+    return {s: pl.sayim(bgr, maskeler[s]) for s in ("yelek", "makine")}
+
+
+def _modelden(sayimlar, adlar):
+    return {s: pl.oran_yap(sum(sayimlar[a][s][0] for a in adlar),
+                           sum(sayimlar[a][s][1] for a in adlar)) for s in ("yelek", "makine")}
+
+
+def renk_modeli(etiketler, klasor, adlar):
+    return _modelden({a: _kare_sayimi(klasor, a, etiketler[a]) for a in adlar}, adlar)
+
+
+def birakarak_degerlendir(etiketler, klasor, ayar, siniflar=("makine",), bolum="ayar"):
+    adlar = sorted(a for a, e in etiketler.items() if e.get("bolum") == bolum)
+    sayimlar = {a: _kare_sayimi(klasor, a, etiketler[a]) for a in adlar}
+
+    def ayar_sec(ad):
+        model = _modelden(sayimlar, [a for a in adlar if a != ad])
+        return replace(ayar, oranlar={s: model[s] for s in siniflar})
+    return degerlendir(etiketler, klasor, ayar, bolum, ayar_sec)
+
+
+def degerlendir(etiketler, klasor, ayar, bolum="olcum", ayar_sec=None):
     sayac = {}
     uyusan = toplam = 0
     for ad, e in sorted(etiketler.items()):
         if e.get("bolum") != bolum:
             continue
-        s = pl.isle(cv2.imread(str(Path(klasor) / "secilen" / ad)), ayar)
+        a = ayar_sec(ad) if ayar_sec else ayar
+        s = pl.isle(cv2.imread(str(Path(klasor) / "secilen" / ad)), a)
         renk = e.get("makine_renk")
         for sinif, tahmin in (("yelek", s.yelekler), ("makine", s.makineler)):
             gercek = [tuple(b["kutu"]) for b in e["kutular"] if b["sinif"] == sinif]

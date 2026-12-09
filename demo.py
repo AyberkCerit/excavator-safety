@@ -33,7 +33,10 @@ def main(argv=None):
             return 2
         veri = json.loads(Path(a.cokgen).read_text(encoding="utf-8"))
         cokgenler = {k: np.array(v, np.int32) for k, v in veri.items()}
-    ayar = pl.Ayar(profiller=pl.profilleri_yukle(a.profil), mod=a.mod, cokgenler=cokgenler)
+    model = Path(a.profil).with_name("renk_modeli.npz")
+    oranlar = pl.modeli_yukle(model) if model.exists() else None
+    ayar = pl.Ayar(profiller=pl.profilleri_yukle(a.profil), mod=a.mod, cokgenler=cokgenler,
+                   oranlar=oranlar)
 
     girdi = Path(a.girdi)
     dosyalar = sorted(p for p in girdi.iterdir() if p.suffix.lower() in UZANTILAR) \
