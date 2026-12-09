@@ -33,7 +33,7 @@
 
 ---
 
-### Görev 1: Kurulum ve veri indirme (`veri.py`)
+### Task 1 (Görev 1): Kurulum ve veri indirme (`veri.py`)
 
 **Dosyalar:** oluştur `Proje/.gitignore` (`veri/ham/`, `cikti/`, `__pycache__/`, `.ipynb_checkpoints/`), `Proje/veri.py`, `Proje/tests/test_veri.py`, `Proje/tests/conftest.py` (proje kökünü `sys.path`'e ekler).
 
@@ -50,7 +50,7 @@
 - [ ] Gerçek indirme: iki repo × üç split (yaklaşık 260 MB) `veri/ham/`'a; construction-safety toplamı 1.206 satır (119 + 997 + 90), excavators toplamı yaklaşık 2,6 bin (test 267, validation 144).
 - [ ] Commit: `chore: set up project and dataset loader`
 
-### Görev 2: Kare seçme ve etiket araçları (`veri.py` devamı)
+### Task 2 (Görev 2): Kare seçme ve etiket araçları (`veri.py` devamı)
 
 **Arayüz (üretir):**
 - `kontak_sayfasi(kayitlar: list[Kayit], cikti: Path, sutun: int = 8) -> None`: küçük resimler üstüne `kaynak:split:image_id` yazılı ızgara PNG.
@@ -63,7 +63,7 @@
 - [ ] FAIL → uygula → PASS.
 - [ ] Commit: `feat: add frame selection and labeling tools`
 
-### Görev 3: İnceleme, ön işleme, yumuşatma (`pipeline.py`)
+### Task 3 (Görev 3): İnceleme, ön işleme, yumuşatma (`pipeline.py`)
 
 **Arayüz (üretir):**
 - `incele(bgr) -> dict`: `{"boyut": (h, w), "v_ort": float, "v_std": float, "v_hist": np.ndarray(256)}`
@@ -75,7 +75,7 @@
 - [ ] FAIL → uygula → PASS.
 - [ ] Commit: `feat: add inspection, V-channel enhancement and smoothing`
 
-### Görev 4: Renk profilleri, maske, morfoloji, ayırma (`pipeline.py`)
+### Task 4 (Görev 4): Renk profilleri, maske, morfoloji, ayırma (`pipeline.py`)
 
 **Arayüz (üretir):**
 - `@dataclass RenkProfili: ad: str, alt: tuple[int,int,int], ust: tuple[int,int,int]`
@@ -92,7 +92,7 @@
 - [ ] FAIL → uygula → PASS.
 - [ ] Commit: `feat: add color profiles, morphology and shape-based separation`
 
-### Görev 5: Watershed ile yelek ayırma (`pipeline.py`)
+### Task 5 (Görev 5): Watershed ile yelek ayırma (`pipeline.py`)
 
 **Arayüz (üretir):**
 - `yelekleri_bol(yelek: Bilesen, tepe_orani: float = 0.5) -> list[Bilesen]`: bileşen maskesinin distance transform'u, `tepe_orani * max` üstü bölgeler işaretleyici, `cv2.watershed`; tek işaretleyici çıkarsa bileşeni olduğu gibi döner.
@@ -101,7 +101,7 @@
 - [ ] FAIL → uygula → PASS.
 - [ ] Commit: `feat: split touching vests with watershed`
 
-### Görev 6: Mesafe, uyarı ve makine üstü çokgen modu (`pipeline.py`)
+### Task 6 (Görev 6): Mesafe, uyarı ve makine üstü çokgen modu (`pipeline.py`)
 
 **Arayüz (üretir):**
 - `en_yakin(yelek: Bilesen, makine_maske) -> tuple[float, tuple[int,int], tuple[int,int]]`: `cv2.distanceTransformWithLabels(255 - makine_maske, DIST_L2, 5, DIST_LABEL_PIXEL)` ile yelek piksellerindeki en küçük mesafe, o yelek pikseli ve en yakın makine pikseli.
@@ -112,7 +112,7 @@
 - [ ] FAIL → uygula → PASS.
 - [ ] Commit: `feat: add distance-based and polygon-based warnings`
 
-### Görev 7: `isle()`, çizim ve `demo.py`
+### Task 7 (Görev 7): `isle()`, çizim ve `demo.py`
 
 **Arayüz (üretir):**
 - `@dataclass Ayar: profiller: dict[str, list[RenkProfili]], sekil: SekilEsikleri = SekilEsikleri(), dikkat: float = 3.0, tehlike: float = 1.5, on_isleme: bool = True, watershed: bool = True, mod: str = "dis" (veya "makine_ustu"), cokgenler: dict[str, np.ndarray] | None = None`
@@ -126,7 +126,7 @@
 - [ ] FAIL → uygula → PASS; `pytest -v` tüm takım yeşil.
 - [ ] Commit: `feat: add end-to-end pipeline, drawing and demo CLI`
 
-### Görev 8: Kare seçimi ve etiketleme (Ayberk ile birlikte, elle)
+### Task 8 (Görev 8): Kare seçimi ve etiketleme (Ayberk ile birlikte, elle)
 
 **Kullanır:** Görev 1-2 araçları.
 
@@ -137,7 +137,7 @@
 - [ ] Lisans: iki dataset kartındaki tam lisans metni okunur, `veri/KAYNAK.md`'ye yazılır.
 - [ ] Commit: `data: add selected frames and labels` (görüntüler küçük, depoya girer)
 
-### Görev 9: Ölçüm ve eşik ayarı (`olcum.py`)
+### Task 9 (Görev 9): Ölçüm ve eşik ayarı (`olcum.py`)
 
 **Arayüz (üretir):**
 - `iou(a: tuple, b: tuple) -> float`
@@ -151,7 +151,7 @@
 - [ ] Ayar bölümünde `dikkat`, `tehlike`, `los_esik`, `std_esik` ve `SekilEsikleri` değerlerini uyarı uyuşmasını ve isabeti en iyileyecek şekilde elle ayarla; seçilen değerleri `Ayar` varsayılanlarına yaz. Ölçüm bölümüne yalnız en sonda bakılır.
 - [ ] Commit: `feat: add evaluation and tune thresholds`
 
-### Görev 10: Analiz notebook'u (`analiz.ipynb`)
+### Task 10 (Görev 10): Analiz notebook'u (`analiz.ipynb`)
 
 **Kullanır:** `incele`, `isle`, `degerlendir`, `ablasyon`.
 
@@ -160,7 +160,7 @@
 - [ ] Doğrulama: notebook `nbclient` ile baştan sona hatasız çalışır (`python -m nbclient`/küçük betik), `cikti/rapor/` dolar.
 - [ ] Commit: `docs: add analysis notebook and figures`
 
-### Görev 11: Rapor ve slaytlar
+### Task 11 (Görev 11): Rapor ve slaytlar
 
 - [ ] `rapor/rapor.docx` (python-docx, 2-3 sayfa): problem ve veri (lisans dahil), akış tablosu ve her adımın gerekçesi, ölçüm ve ablasyon tabloları, karşılaştırma paneli, sınırlılıklar. **Bulgular ve sonuç bölümü Ayberk'in kendi cümleleri:** Claude yalnız başlıkları ve sayıları koyar.
 - [ ] `rapor/sunum.pptx`, en fazla 3 slayt: problem, akış, sonuçlar. Canlı demo komutu slayt notunda.
