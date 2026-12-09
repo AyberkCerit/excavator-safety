@@ -1,0 +1,101 @@
+import cv2
+import numpy as np
+
+import pipeline as pl
+
+SARI = pl.RenkProfili("sari", (20, 100, 100), (30, 255, 255))
+TURUNCU = pl.RenkProfili("turuncu", (5, 100, 100), (15, 255, 255))
+
+
+def sahne(kareler, boy=(200, 200)):
+    hsv = np.zeros((*boy, 3), np.uint8)
+    hsv[..., 2] = 120
+    for (x, y, w, h), ton in kareler:
+        hsv[y:y + h, x:x + w] = (ton, 220, 220)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+
+def dikdortgen_maske(boy, kutular):
+    m = np.zeros(boy, np.uint8)
+    for x, y, w, h in kutular:
+        m[y:y + h, x:x + w] = 255
+    return m
+
+
+def test_hsv_maske_kare():
+    bgr = sahne([((20, 30, 50, 50), 25)])
+    m = pl.hsv_maske(bgr, [SARI])
+    assert m.dtype == np.uint8 and set(np.unique(m)) <= {0, 255}
+    assert np.count_nonzero(m) == 2500
+
+
+def test_hsv_maske_iki_profil_birlesim():
+    bgr = sahne([((10, 10, 50, 50), 25), ((100, 100, 50, 50), 10)])
+    assert np.count_nonzero(pl.hsv_maske(bgr, [SARI])) == 2500
+    assert np.count_nonzero(pl.hsv_maske(bgr, [SARI, TURUNCU])) == 5000
+
+
+def test_profil_cikar_aralik():
+    bgr = sahne([((20, 20, 40, 40), 25)])
+    p = pl.profil_cikar([(bgr, (10, 10, 60, 60))], "sari")
+    assert p.ad == "sari"
+    assert p.alt[0] <= 25 <= p.ust[0]
+    assert p.ust[0] - p.alt[0] <= 4
+    assert p.alt[1] >= 100 and p.alt[2] >= 100
+    assert p.ust[1:] == (255, 255)
+
+
+def test_profilleri_kaydet_yukle(tmp_path):
+    profiller = {"yelek": [SARI], "makine": [SARI, TURUNCU]}
+    yol = tmp_path / "p.json"
+    pl.profilleri_kaydet(profiller, yol)
+    assert pl.profilleri_yukle(yol) == profiller
+
+
+def test_temizle_kucuk_lekeyi_siler():
+    m = dikdortgen_maske((100, 100), [(10, 10, 2, 2), (50, 50, 40, 40)])
+    t = pl.temizle(m, 5)
+    assert np.count_nonzero(t[8:15, 8:15]) == 0
+    assert np.count_nonzero(t[50:90, 50:90]) > 1500
+
+
+def test_temizle_deligi_kapatir():
+    m = dikdortgen_maske((100, 100), [(30, 30, 40, 40)])
+    m[49:51, 49:51] = 0
+    assert np.count_nonzero(pl.temizle(m, 5)[49:51, 49:51]) == 4
+
+
+def test_bilesenler_min_alan():
+    m = dikdortgen_maske((100, 100), [(5, 5, 3, 3), (40, 40, 20, 10)])
+    b = pl.bilesenler(m, min_alan=20)
+    assert len(b) == 1
+    assert b[0].kutu == (40, 40, 20, 10) and b[0].alan == 200
+    assert np.count_nonzero(b[0].maske) == 200
+
+
+def test_ayir_makine_ve_yelek():
+    boy = (640, 640)
+    makine = (100, 300, 200, 150)
+    yelek = (450, 350, 20, 30)
+    makine_m = dikdortgen_maske(boy, [makine])
+    yelek_m = dikdortgen_maske(boy, [makine, yelek])
+    yelekler, makineler = pl.ayir(yelek_m, makine_m, pl.SekilEsikleri())
+    assert [b.kutu for b in makineler] == [makine]
+    assert [b.kutu for b in yelekler] == [yelek]
+
+
+def test_ayir_yatay_lekeyi_yelek_saymaz():
+    boy = (640, 640)
+    makine_m = dikdortgen_maske(boy, [(100, 300, 200, 150)])
+    yelek_m = dikdortgen_maske(boy, [(450, 350, 60, 15)])
+    yelekler, _ = pl.ayir(yelek_m, makine_m, pl.SekilEsikleri())
+    assert yelekler == []
+
+
+def test_ayir_kabindeki_operator():
+    boy = (640, 640)
+    makine_m = dikdortgen_maske(boy, [(100, 300, 200, 150)])
+    yelek_m = dikdortgen_maske(boy, [(150, 320, 20, 30)])
+    yelekler, makineler = pl.ayir(yelek_m, makine_m, pl.SekilEsikleri())
+    assert len(makineler) == 1
+    assert yelekler == []
