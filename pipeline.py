@@ -1,5 +1,5 @@
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 import cv2
 import numpy as np
@@ -187,3 +187,106 @@ def cokgen_seviyesi(yelek, dikkat, tehlike):
     if cv2.pointPolygonTest(dikkat.reshape(-1, 1, 2), nokta, False) >= 0:
         return "dikkat"
     return "guvenli"
+
+
+SIRA = {"belirsiz": -1, "guvenli": 0, "dikkat": 1, "tehlike": 2}
+RENK = {"tehlike": (0, 0, 255), "dikkat": (0, 140, 255), "guvenli": (0, 180, 0)}
+
+
+@dataclass
+class Ayar:
+    profiller: dict
+    sekil: SekilEsikleri = field(default_factory=SekilEsikleri)
+    dikkat: float = 3.0
+    tehlike: float = 1.5
+    on_isleme: bool = True
+    watershed: bool = True
+    mod: str = "dis"
+    cokgenler: dict | None = None
+
+
+@dataclass
+class Sonuc:
+    ara: dict
+    yelekler: list
+    makineler: list
+    uyarilar: list
+    genel_seviye: str
+    uygulanan: list
+
+
+def bgr_yap(goruntu):
+    if goruntu.ndim == 2:
+        return cv2.cvtColor(goruntu, cv2.COLOR_GRAY2BGR)
+    if goruntu.shape[2] == 4:
+        return cv2.cvtColor(goruntu, cv2.COLOR_BGRA2BGR)
+    return goruntu
+
+
+def isle(goruntu, ayar):
+    # Giriş
+    bgr = bgr_yap(goruntu)
+    uygulanan = []
+    on = bgr
+    if ayar.on_isleme:
+        on, uygulanan = on_isle(bgr)
+    yumusak = yumusat(on)
+
+    # Maske
+    yelek_m = hsv_maske(yumusak, ayar.profiller["yelek"])
+    makine_m = hsv_maske(yumusak, ayar.profiller["makine"])
+    if ayar.mod == "makine_ustu":
+        makine_m = np.zeros_like(makine_m)
+    k = cekirdek_boyu(bgr)
+    temiz_yelek, temiz_makine = temizle(yelek_m, k), temizle(makine_m, k)
+    yelekler, makineler = ayir(temiz_yelek, temiz_makine, ayar.sekil)
+    if ayar.watershed:
+        yelekler = [p for y in yelekler for p in yelekleri_bol(y)]
+
+    # Uyarı
+    uyarilar = []
+    if ayar.mod == "makine_ustu":
+        for y in yelekler:
+            uyarilar.append((cokgen_seviyesi(y, ayar.cokgenler["dikkat"],
+                                             ayar.cokgenler["tehlike"]), None, None, None))
+    elif makineler:
+        makine_alani = np.zeros_like(temiz_makine)
+        for m in makineler:
+            makine_alani |= m.maske
+        for y in yelekler:
+            mesafe, p1, p2 = en_yakin(y, makine_alani)
+            norm = mesafe / y.kutu[3]
+            uyarilar.append((seviye(norm, ayar.dikkat, ayar.tehlike), norm, p1, p2))
+    genel = max((u[0] for u in uyarilar), key=SIRA.get, default="belirsiz")
+
+    sonuc = Sonuc({"orijinal": bgr, "on_islenmis": on, "yelek_maske": yelek_m,
+                   "makine_maske": makine_m, "temiz_yelek": temiz_yelek,
+                   "temiz_makine": temiz_makine}, yelekler, makineler, uyarilar, genel, uygulanan)
+    sonuc.ara["sonuc"] = ciz(bgr, sonuc, ayar)
+    return sonuc
+
+
+def ciz(bgr, sonuc, ayar=None):
+    cikti = bgr.copy()
+    kalin = max(2, cekirdek_boyu(bgr) // 2)
+    olcek = max(0.6, min(bgr.shape[:2]) / 640)
+    if ayar is not None and ayar.mod == "makine_ustu":
+        for ad in ("dikkat", "tehlike"):
+            cv2.polylines(cikti, [ayar.cokgenler[ad].reshape(-1, 1, 2)], True, RENK[ad], kalin)
+    for m in sonuc.makineler:
+        x, y, w, h = m.kutu
+        cv2.rectangle(cikti, (x, y), (x + w, y + h), (255, 0, 0), kalin)
+    uyarilar = sonuc.uyarilar or [(None, None, None, None)] * len(sonuc.yelekler)
+    for yelek, (sev, _, p1, p2) in zip(sonuc.yelekler, uyarilar):
+        x, y, w, h = yelek.kutu
+        renk = RENK.get(sev, (0, 255, 0))
+        cv2.rectangle(cikti, (x, y), (x + w, y + h), renk, kalin)
+        if p1 is not None:
+            cv2.line(cikti, p1, p2, renk, kalin)
+    if sonuc.genel_seviye == "belirsiz":
+        yazi, renk = "makine/yelek bulunamadi", (200, 200, 200)
+    else:
+        yazi, renk = sonuc.genel_seviye.upper(), RENK[sonuc.genel_seviye]
+    cv2.putText(cikti, yazi, (10, int(35 * olcek)), cv2.FONT_HERSHEY_SIMPLEX,
+                olcek, renk, kalin, cv2.LINE_AA)
+    return cikti

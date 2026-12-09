@@ -1,0 +1,62 @@
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+import pipeline as pl
+
+UZANTILAR = {".png", ".jpg", ".jpeg", ".bmp"}
+
+
+def oku(yol):
+    veri = np.fromfile(str(yol), np.uint8)
+    return cv2.imdecode(veri, cv2.IMREAD_UNCHANGED) if veri.size else None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("girdi")
+    ap.add_argument("--cikti", default="cikti/demo")
+    ap.add_argument("--goster", action="store_true")
+    ap.add_argument("--mod", choices=["dis", "makine_ustu"], default="dis")
+    ap.add_argument("--cokgen")
+    ap.add_argument("--profil", default="profiller.json")
+    a = ap.parse_args(argv)
+
+    cokgenler = None
+    if a.mod == "makine_ustu":
+        if not a.cokgen:
+            print("makine_ustu modu --cokgen ister", file=sys.stderr)
+            return 2
+        veri = json.loads(Path(a.cokgen).read_text(encoding="utf-8"))
+        cokgenler = {k: np.array(v, np.int32) for k, v in veri.items()}
+    ayar = pl.Ayar(profiller=pl.profilleri_yukle(a.profil), mod=a.mod, cokgenler=cokgenler)
+
+    girdi = Path(a.girdi)
+    dosyalar = sorted(p for p in girdi.iterdir() if p.suffix.lower() in UZANTILAR) \
+        if girdi.is_dir() else [girdi]
+    cikti = Path(a.cikti)
+    cikti.mkdir(parents=True, exist_ok=True)
+
+    for yol in dosyalar:
+        goruntu = oku(yol)
+        if goruntu is None:
+            print(f"okunamadi, atlandi: {yol.name}", file=sys.stderr)
+            continue
+        s = pl.isle(goruntu, ayar)
+        cv2.imwrite(str(cikti / f"{yol.stem}_sonuc.png"), s.ara["sonuc"])
+        print(f"{yol.name}: {s.genel_seviye} ({len(s.yelekler)} yelek, {len(s.makineler)} makine)")
+        if a.goster:
+            cv2.imshow("sonuc", s.ara["sonuc"])
+            if cv2.waitKey(0) == 27:
+                break
+    if a.goster:
+        cv2.destroyAllWindows()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
