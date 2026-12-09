@@ -10,14 +10,6 @@
  {
   "kaynak": "excavators-czvg9",
   "split": "train",
-  "image_id": 72,
-  "isik": "golgeli",
-  "makine_renk": "sari",
-  "durum": "yakin"
- },
- {
-  "kaynak": "excavators-czvg9",
-  "split": "train",
   "image_id": 551,
   "isik": "aydinlik",
   "makine_renk": "sari",

@@ -16,46 +16,15 @@
      360,
      349
     ]
-   }
-  ],
-  "bolum": "ayar"
- },
- "excavators-czvg9_72.png": {
-  "kaynak": "excavators-czvg9",
-  "split": "train",
-  "isik": "golgeli",
-  "makine_renk": "sari",
-  "durum": "yakin",
-  "image_id": 72,
-  "kutular": [
-   {
-    "sinif": "makine",
-    "renk": "sari",
-    "kutu": [
-     162,
-     188,
-     192,
-     200
-    ]
    },
    {
-    "sinif": "makine",
-    "renk": "sari",
+    "sinif": "yelek",
+    "renk": null,
     "kutu": [
-     132,
-     262,
-     194,
-     208
-    ]
-   },
-   {
-    "sinif": "makine",
-    "renk": "sari",
-    "kutu": [
-     502,
-     325,
-     110,
-     82
+     169,
+     342,
+     143,
+     298
     ]
    }
   ],
@@ -78,6 +47,26 @@
      410,
      369
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     445,
+     260,
+     69,
+     108
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     552,
+     250,
+     47,
+     95
+    ]
    }
   ],
   "bolum": "olcum"
@@ -98,6 +87,16 @@
      295,
      403,
      243
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     512,
+     370,
+     43,
+     44
     ]
    }
   ],
@@ -120,6 +119,76 @@
      146,
      130
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     36,
+     298,
+     22,
+     42
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     101,
+     300,
+     17,
+     42
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     144,
+     270,
+     15,
+     18
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     226,
+     302,
+     22,
+     39
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     517,
+     305,
+     20,
+     42
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     532,
+     290,
+     22,
+     50
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     554,
+     280,
+     25,
+     50
+    ]
    }
   ],
   "bolum": "olcum"
@@ -141,9 +210,29 @@
      156,
      253
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     215,
+     220,
+     50,
+     98
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     356,
+     107,
+     68,
+     92
+    ]
    }
   ],
-  "bolum": "olcum"
+  "bolum": "ayar"
  },
  "excavators-czvg9_941.png": {
   "kaynak": "excavators-czvg9",
@@ -162,9 +251,69 @@
      393,
      440
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     184,
+     250,
+     19,
+     49
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     175,
+     237,
+     11,
+     15
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     220,
+     240,
+     20,
+     28
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     440,
+     295,
+     25,
+     55
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     467,
+     299,
+     33,
+     77
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     520,
+     339,
+     35,
+     66
+    ]
    }
   ],
-  "bolum": "ayar"
+  "bolum": "olcum"
  },
  "excavators-czvg9_1083.png": {
   "kaynak": "excavators-czvg9",
@@ -182,6 +331,26 @@
      0,
      436,
      599
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     147,
+     207,
+     90,
+     213
+    ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     258,
+     205,
+     382,
+     435
     ]
    }
   ],
@@ -214,6 +383,36 @@
      134,
      146
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     560,
+     110,
+     68,
+     115
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     525,
+     232,
+     43,
+     63
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     387,
+     298,
+     14,
+     24
+    ]
    }
   ],
   "bolum": "ayar"
@@ -234,6 +433,26 @@
      229,
      151,
      199
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     300,
+     302,
+     13,
+     20
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     247,
+     520,
+     48,
+     40
     ]
    }
   ],
@@ -256,6 +475,36 @@
      394,
      288
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     106,
+     299,
+     89,
+     90
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     207,
+     327,
+     76,
+     81
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     131,
+     237,
+     57,
+     28
+    ]
    }
   ],
   "bolum": "ayar"
@@ -276,6 +525,46 @@
      42,
      346,
      432
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     165,
+     210,
+     55,
+     52
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     387,
+     270,
+     47,
+     88
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     468,
+     260,
+     71,
+     80
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     540,
+     242,
+     82,
+     101
     ]
    }
   ],
@@ -298,6 +587,46 @@
      192,
      464
     ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     195,
+     364,
+     43,
+     86
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     486,
+     365,
+     34,
+     75
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     421,
+     372,
+     37,
+     95
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     109,
+     420,
+     18,
+     58
+    ]
    }
   ],
   "bolum": "ayar"
@@ -318,6 +647,26 @@
      0,
      294,
      639
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     520,
+     550,
+     33,
+     58
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     581,
+     547,
+     44,
+     60
     ]
    }
   ],
@@ -380,6 +729,16 @@
      87,
      169
     ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     0,
+     108,
+     474,
+     288
+    ]
    }
   ],
   "bolum": "ayar"
@@ -420,6 +779,16 @@
      151,
      395,
      489
+    ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     0,
+     232,
+     640,
+     408
     ]
    }
   ],
@@ -491,6 +860,16 @@
      210,
      155,
      430
+    ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     375,
+     17,
+     253,
+     353
     ]
    }
   ],
@@ -843,6 +1222,16 @@
      64,
      266
     ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     118,
+     195,
+     522,
+     285
+    ]
    }
   ],
   "bolum": "ayar"
@@ -914,6 +1303,16 @@
      102,
      225
     ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     468,
+     305,
+     172,
+     335
+    ]
    }
   ],
   "bolum": "olcum"
@@ -955,6 +1354,16 @@
      64,
      213
     ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     58,
+     203,
+     539,
+     392
+    ]
    }
   ],
   "bolum": "olcum"
@@ -995,6 +1404,16 @@
      282,
      196,
      358
+    ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     0,
+     0,
+     330,
+     640
     ]
    }
   ],
@@ -1076,6 +1495,16 @@
      364,
      114,
      159
+    ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     172,
+     0,
+     345,
+     370
     ]
    }
   ],
@@ -1178,6 +1607,16 @@
      115,
      268
     ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     80,
+     33,
+     560,
+     559
+    ]
    }
   ],
   "bolum": "ayar"
@@ -1249,6 +1688,16 @@
      77,
      397
     ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     0,
+     0,
+     470,
+     562
+    ]
    }
   ],
   "bolum": "ayar"
@@ -1279,6 +1728,26 @@
      62,
      118,
      100
+    ]
+   },
+   {
+    "sinif": "yelek",
+    "renk": null,
+    "kutu": [
+     281,
+     113,
+     220,
+     172
+    ]
+   },
+   {
+    "sinif": "makine",
+    "renk": "sari",
+    "kutu": [
+     27,
+     23,
+     586,
+     429
     ]
    }
   ],
