@@ -12,8 +12,8 @@ PROFILLER = {
 }
 MAKINE = (100, 300, 200, 150)
 ESKI_SEKIL = pl.SekilEsikleri(yelek_min_oran=0.0002, yelek_max_oran=0.02, yelek_min_dikeylik=0.8,
-                              yelek_birlestirme=0.0, makine_birlestirme=0.0)
-MEKANIK = dict(sekil=ESKI_SEKIL, watershed=True, yelek_kapama=1, makine_kapama=1)
+                              yelek_birlestirme=0.0, makine_birlestirme=0.0, ucgen_max=1.0)
+MEKANIK = dict(sekil=ESKI_SEKIL, watershed=True, yelek_kapama=1, makine_kapama=1, yelek_tohum_esik=None)
 
 
 def sahne(yelek_x=None, makine=True, olcek=1, yelek_boy=(20, 30)):
@@ -179,3 +179,14 @@ def test_isle_yelek_onceligi():
     assert yok.yelekler == []
     var = pl.isle(bgr, pl.Ayar(profiller=genis, yelek_onceligi=True))
     assert len(var.yelekler) == 1 and len(var.makineler) == 1
+
+
+def test_isle_yelek_tohumu():
+    bgr = sahne(yelek_x=310, yelek_boy=(50, 60))
+    maske = np.zeros(bgr.shape[:2], np.uint8)
+    maske[350:410, 310:360] = 255
+    oran = pl.oran_histogrami([(pl.yumusat(pl.on_isle(bgr)[0]), maske)]) * 0.5
+    a = dict(oranlar={"yelek": oran}, oran_esikleri={"yelek": 0.4, "makine": 0.4})
+    assert len(pl.isle(bgr, ayar(**a)).yelekler) == 1
+    assert pl.isle(bgr, ayar(yelek_tohum_esik=0.6, **a)).yelekler == []
+    assert len(pl.isle(bgr, ayar(yelek_tohum_esik=0.45, **a)).yelekler) == 1

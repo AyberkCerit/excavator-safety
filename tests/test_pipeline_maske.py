@@ -155,3 +155,39 @@ def test_ayir_kucuk_parcalari_birlestirip_tutar():
     assert pl.ayir(yelek_m, makine_m, sekil)[0] == []
     birlesik = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5, yelek_birlestirme=0.5)
     assert len(pl.ayir(yelek_m, makine_m, birlesik)[0]) == 1
+
+
+def koni_maskesi(boy=(640, 640)):
+    m = np.zeros(boy, np.uint8)
+    cv2.fillPoly(m, [np.array([[330, 300], [300, 380], [360, 380]], np.int32)], 255)
+    return m
+
+
+def test_ucgensellik():
+    assert pl.ucgensellik(koni_maskesi()) > 0.9
+    assert pl.ucgensellik(dikdortgen_maske((640, 640), [(300, 300, 40, 60)])) < 0.6
+
+
+def test_ayir_koniyi_eler():
+    makine_m = np.zeros((640, 640), np.uint8)
+    yelek_m = koni_maskesi() | dikdortgen_maske((640, 640), [(100, 300, 40, 60)])
+    sekil = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5, yelek_birlestirme=0.0, ucgen_max=1.0)
+    assert len(pl.ayir(yelek_m, makine_m, sekil)[0]) == 2
+    koni = pl.SekilEsikleri(yelek_min_oran=0.002, yelek_min_dikeylik=0.5, yelek_birlestirme=0.0, ucgen_max=0.75)
+    yelekler = pl.ayir(yelek_m, makine_m, koni)[0]
+    assert [y.kutu for y in yelekler] == [(100, 300, 40, 60)]
+
+
+def test_histerezis_izdusum():
+    hsv = np.zeros((100, 300, 3), np.uint8)
+    hsv[20:60, 20:40] = (26, 220, 220)
+    hsv[20:60, 40:80] = (32, 220, 220)
+    hsv[20:60, 200:260] = (32, 220, 220)
+    bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    oran = np.zeros((30, 32, 32), np.float32)
+    oran[4, 27, 27] = 0.9
+    oran[5, 27, 27] = 0.5
+    m = pl.histerezis_izdusum(bgr, oran, dusuk=0.4, yuksek=0.6)
+    assert (m[20:60, 20:80] == 255).all()
+    assert (m[20:60, 200:260] == 0).all()
+    assert (pl.geri_izdusum(bgr, oran, 0.4)[20:60, 200:260] == 255).all()

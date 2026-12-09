@@ -119,6 +119,23 @@ def geri_izdusum(bgr, oran, esik=0.3):
     return np.where(oran.ravel()[hucre] >= esik, 255, 0).astype(np.uint8)
 
 
+def histerezis_izdusum(bgr, oran, dusuk, yuksek):
+    hucre = _hucre(cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV), oran.shape)
+    deger = oran.ravel()[hucre]
+    zayif = (deger >= dusuk).astype(np.uint8)
+    n, etiket = cv2.connectedComponents(zayif, connectivity=8)
+    tut = np.zeros(n, bool)
+    tut[np.unique(etiket[deger >= yuksek])] = True
+    tut[0] = False
+    return np.where(tut[etiket], 255, 0).astype(np.uint8)
+
+
+def ucgensellik(maske):
+    noktalar = cv2.findNonZero(maske)
+    alan, _ = cv2.minEnclosingTriangle(cv2.convexHull(noktalar))
+    return np.count_nonzero(maske) / max(alan, 1)
+
+
 def modeli_kaydet(oranlar, yol):
     np.savez_compressed(yol, **oranlar)
 
@@ -164,13 +181,14 @@ def bilesenler(maske, min_alan):
 @dataclass
 class SekilEsikleri:
     makine_min_oran: float = 0.02
-    yelek_min_oran: float = 0.002
+    yelek_min_oran: float = 0.001
     yelek_max_oran: float = 0.2
     yelek_min_dikeylik: float = 0.5
     cakisma_max: float = 0.5
     yelek_birlestirme: float = 0.25
     makine_birlestirme: float = 0.25
     parca_min_oran: float = 0.0002
+    ucgen_max: float = 0.75
 
 
 def _yakin(a, b, oran):
@@ -235,6 +253,8 @@ def ayir(yelek_maske, makine_maske, sekil):
         if b.alan > sekil.yelek_max_oran * toplam:
             continue
         if h / w < sekil.yelek_min_dikeylik:
+            continue
+        if sekil.ucgen_max < 1.0 and ucgensellik(b.maske) >= sekil.ucgen_max:
             continue
         cakisma = np.count_nonzero(b.maske & makine_alani) / b.alan
         if cakisma > sekil.cakisma_max:
@@ -309,6 +329,7 @@ class Ayar:
     makine_kapama: float = 1.0
     oranlar: dict | None = None
     yelek_onceligi: bool = True
+    yelek_tohum_esik: float | None = 0.6
     oran_esikleri: dict = field(default_factory=lambda: {"yelek": 0.4, "makine": 0.4})
     mod: str = "dis"
     cokgenler: dict | None = None
@@ -334,6 +355,9 @@ def bgr_yap(goruntu):
 
 def renk_maskesi(bgr, ayar, sinif):
     if ayar.oranlar and sinif in ayar.oranlar:
+        if sinif == "yelek" and ayar.yelek_tohum_esik:
+            return histerezis_izdusum(bgr, ayar.oranlar[sinif], ayar.oran_esikleri[sinif],
+                                      ayar.yelek_tohum_esik)
         return geri_izdusum(bgr, ayar.oranlar[sinif], ayar.oran_esikleri[sinif])
     return hsv_maske(bgr, ayar.profiller[sinif])
 
