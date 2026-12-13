@@ -120,3 +120,23 @@ def test_kayitlardan_model_insanlari_cikarir():
     izdusum = pl.geri_izdusum(pl.yumusat(pl.on_isle(k.goruntu)[0]), model["makine"], esik=0.01)
     assert (izdusum[355:375, 155:165] == 0).all()
     assert model["yelek"].max() > 0.5
+
+
+def test_insan_olcutu():
+    insanlar = [(100, 100, 40, 120), (300, 100, 40, 120), (500, 100, 40, 120)]
+    yelekler = [(105, 140, 30, 40), (305, 140, 30, 40)]
+    tahmin = [(110, 100, 20, 15), (308, 145, 25, 30), (600, 400, 20, 30)]
+    r = olcum.insan_olcutu(tahmin, insanlar, yelekler)
+    assert r == {"tespit": 3, "insan_uzerinde": 2, "insan": 3, "insan_bulunan": 2,
+                 "yelekli": 2, "yelekli_bulunan": 2}
+
+
+def test_kayit_degerlendir_insan_alani():
+    k = kayitlar_sentetik()
+    for kk in k:
+        x, y, w, h = [b for c, b in kk.kutular if c == "yelek"][0]
+        kk.kutular.append(("insan", (x - 5, y - 20, w + 10, h + 60)))
+    r = olcum.kayit_degerlendir(k, ayar())
+    assert r["insan"] == {"kesinlik": 1.0, "bulma": 1.0, "yelekli_bulma": 1.0,
+                          "tespit": 2, "insan_uzerinde": 2, "insan": 2, "insan_bulunan": 2,
+                          "yelekli": 2, "yelekli_bulunan": 2}

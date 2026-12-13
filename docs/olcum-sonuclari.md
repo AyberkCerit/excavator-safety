@@ -30,3 +30,25 @@ Notlar:
 - 24 kareye eşik ayarı sırasında iki kez bakıldı; son ayar büyük setlerde yapıldı, 24 kare ayarda kullanılmadı.
 - Ön işleme bu karelerde neredeyse hiç tetiklenmiyor. Watershed şeritli yelekleri fazla bölüyor, varsayılan kapalı.
 - Yelek önceliği, kabindeki operatör kuralını pratikte devre dışı bırakıyor (sınırlılık).
+
+## İnsan düzeyinde ölçüt (2026-12-14)
+
+Sistemin amacı kepçeye yaklaşan insanı bulmak, yeleğin kutusunu tam çizmek değil. Bu yüzden yelek tespitleri bir de veri setindeki insan kutularına göre ölçüldü (`olcum.insan_olcutu`). Bir tespit, ortası insan kutusunun içindeyse ya da insan kutusunun ortası tespitin içindeyse "insan üzerinde" sayılır. Aynı ölçüm seti (207 kare, 452 insan, bunların 259'u yelekli).
+
+| Ayar | Tespit | İnsan dışı tespit (yanlış alarm) | İnsan kesinliği | Yelekli insan bulma | Tüm insanları bulma |
+|---|---|---|---|---|---|
+| İlk gün | 441 | 84 | 0.81 | 184/259 (0.71) | 243/452 (0.54) |
+| Önceki hal | 283 | 53 | 0.81 | 191/259 (0.74) | 222/452 (0.49) |
+| **Son hal** | 344 | 73 | 0.79 | 205/259 (0.79) | 242/452 (0.54) |
+| Son hal, koni süzgeci yok | 357 | 77 | 0.78 | 206/259 (0.80) | 244/452 (0.54) |
+| Son hal, histerezis yok | 280 | 52 | 0.81 | 191/259 (0.74) | 221/452 (0.49) |
+| Son hal, geri izdüşüm yok | 480 | 117 | 0.76 | 204/259 (0.79) | 285/452 (0.63) |
+| Son hal, birleştirme yok | 694 | 110 | 0.84 | 211/259 (0.81) | 242/452 (0.54) |
+| Son hal, yelek önceliği yok | 200 | 54 | 0.73 | 120/259 (0.46) | 142/452 (0.31) |
+| Son hal + watershed | 785 | 129 | 0.84 | 197/259 (0.76) | 226/452 (0.50) |
+| Son hal, ön işleme yok | 344 | 72 | 0.79 | 205/259 (0.79) | 242/452 (0.54) |
+
+Notlar:
+- İnsan kesinliği parçalı tespiti ödüllendirir: bir insanın üstündeki her parça ayrı "doğru" sayılır (birleştirme yok ve watershed satırları). Ayarları karşılaştırırken "insan dışı tespit" sütunu daha adildir.
+- Bu ölçütte ilk gün ile son hal arasındaki fark, yelek kutusu ölçütündekinden küçük: yelekli insan bulma 0.71 → 0.79, yanlış alarm 84 → 73. Yelek F1'deki büyük artışın çoğu kutuların daha doğru çizilmesinden geliyor.
+- Yeleksiz insanlar renkle bulunamaz; "tüm insanları bulma" bu yüzden 0.54'te kalıyor (yöntemin sınırı).

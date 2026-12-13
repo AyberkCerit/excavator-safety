@@ -38,14 +38,26 @@ def _ozet(tp, fp, fn):
 
 
 def calisan_bulundu(tahmin, gercek):
-    def icinde(n, k):
-        return k[0] <= n[0] <= k[0] + k[2] and k[1] <= n[1] <= k[1] + k[3]
-    bulunan = 0
-    for g in gercek:
-        gm = (g[0] + g[2] / 2, g[1] + g[3] / 2)
-        if any(icinde((t[0] + t[2] / 2, t[1] + t[3] / 2), g) or icinde(gm, t) for t in tahmin):
-            bulunan += 1
-    return bulunan
+    return sum(any(_ortusur(t, g) for t in tahmin) for g in gercek)
+
+
+def _ortasi_icinde(a, b):
+    x, y = a[0] + a[2] / 2, a[1] + a[3] / 2
+    return b[0] <= x <= b[0] + b[2] and b[1] <= y <= b[1] + b[3]
+
+
+def _ortusur(a, b):
+    return _ortasi_icinde(a, b) or _ortasi_icinde(b, a)
+
+
+def insan_olcutu(tahmin, insanlar, yelekler):
+    yelekli = [i for i in insanlar if any(_ortasi_icinde(y, i) for y in yelekler)]
+    return {"tespit": len(tahmin),
+            "insan_uzerinde": sum(any(_ortusur(t, i) for i in insanlar) for t in tahmin),
+            "insan": len(insanlar),
+            "insan_bulunan": sum(any(_ortusur(t, i) for t in tahmin) for i in insanlar),
+            "yelekli": len(yelekli),
+            "yelekli_bulunan": sum(any(_ortusur(t, i) for t in tahmin) for i in yelekli)}
 
 
 def _sayim(bgr, kutular):
@@ -73,6 +85,7 @@ def kayitlardan_model(kayitlar):
 def kayit_degerlendir(kayitlar, ayar, siniflar=("yelek", "makine")):
     sayac = {s: [0, 0, 0] for s in siniflar}
     bulunan = toplam = 0
+    insan = dict.fromkeys(("tespit", "insan_uzerinde", "insan", "insan_bulunan", "yelekli", "yelekli_bulunan"), 0)
     for k in kayitlar:
         s = pl.isle(k.goruntu, ayar)
         tahminler = {"yelek": [b.kutu for b in s.yelekler], "makine": [b.kutu for b in s.makineler]}
@@ -82,11 +95,16 @@ def kayit_degerlendir(kayitlar, ayar, siniflar=("yelek", "makine")):
             if sinif == "yelek":
                 bulunan += calisan_bulundu(tahminler["yelek"], gercek)
                 toplam += len(gercek)
+                o = insan_olcutu(tahminler["yelek"], [b for c, b in k.kutular if c == "insan"], gercek)
+                insan = {a: insan[a] + o[a] for a in insan}
     rapor = {"kare": len(kayitlar)}
     rapor.update({s: _ozet(*sayac[s]) for s in siniflar})
     if "yelek" in siniflar:
         rapor["calisan"] = {"bulunan": bulunan, "toplam": toplam,
                             "oran": bulunan / toplam if toplam else 0.0}
+        bol = lambda a, b: insan[a] / insan[b] if insan[b] else 0.0
+        rapor["insan"] = {"kesinlik": bol("insan_uzerinde", "tespit"), "bulma": bol("insan_bulunan", "insan"),
+                          "yelekli_bulma": bol("yelekli_bulunan", "yelekli"), **insan}
     return rapor
 
 
