@@ -16,6 +16,7 @@ Lisans, arşivdeki COCO dosyalarının `licenses` alanından okundu (`CC BY 4.0`
 - `etiketler.json`: kare başına ışık, makine rengi, yakın/uzak durumu, ayar/ölçüm bölümü ve kutular.
 
 - `ornek/`: `analiz.ipynb` için train bölümünden seçilen 6 net kare: construction-safety 246 (`yakin`), 423 (`iki_uzaklik`), 957 (`orta`), 824 (`los_1`), 907 (`los_2`) ve excavators 2191 (`uzak`).
+- `deneme/`: construction-safety valid ve test bölümlerinden rastgele alınan 20 yelekli kare (tohum 2026). Sonuca bakılarak seçilmedi.
 - `alanlar.json`: 23 karede makinenin çevresi, Ayberk'in elle çizimi (2026-12-17).
 
 ## Video: CrowdTrack
