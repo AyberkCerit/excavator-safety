@@ -414,6 +414,11 @@ def isle(goruntu, ayar):
     return sonuc
 
 
+def eksik_yazisi(yelekler, makineler):
+    eksik = [ad for ad, liste in (("makine", makineler), ("yelek", yelekler)) if not liste]
+    return " ve ".join(eksik) + " bulunamadi"
+
+
 def ciz(bgr, sonuc, ayar=None):
     cikti = bgr.copy()
     kalin = max(2, cekirdek_boyu(bgr) // 2)
@@ -432,9 +437,10 @@ def ciz(bgr, sonuc, ayar=None):
         if p1 is not None:
             cv2.line(cikti, p1, p2, renk, kalin)
     if sonuc.genel_seviye == "belirsiz":
-        yazi, renk = "makine/yelek bulunamadi", (200, 200, 200)
+        yazi, renk = eksik_yazisi(sonuc.yelekler, sonuc.makineler), (200, 200, 200)
     else:
         yazi, renk = sonuc.genel_seviye.upper(), RENK[sonuc.genel_seviye]
-    cv2.putText(cikti, yazi, (10, int(35 * olcek)), cv2.FONT_HERSHEY_SIMPLEX,
-                olcek, renk, kalin, cv2.LINE_AA)
+    for r, k in (((0, 0, 0), kalin + 4), (renk, kalin)):
+        cv2.putText(cikti, yazi, (10, int(35 * olcek)), cv2.FONT_HERSHEY_SIMPLEX,
+                    olcek, r, k, cv2.LINE_AA)
     return cikti

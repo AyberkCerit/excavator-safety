@@ -203,3 +203,9 @@ def test_makine_modeli_sari_olmayan_pikseli_almaz():
     assert m[:30].all() and not m[30:].any()
     m = pl.renk_maskesi(bgr, pl.Ayar({}, oranlar=oranlar, makine_renk=None), "makine")
     assert m.all()
+
+
+def test_eksik_yazisi_yalniz_bulunamayani_soyler():
+    assert pl.eksik_yazisi([], [1]) == "yelek bulunamadi"
+    assert pl.eksik_yazisi([1], []) == "makine bulunamadi"
+    assert pl.eksik_yazisi([], []) == "makine ve yelek bulunamadi"
