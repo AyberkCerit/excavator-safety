@@ -60,6 +60,17 @@ def insan_olcutu(tahmin, insanlar, yelekler):
             "yelekli_bulunan": sum(any(_ortusur(t, i) for t in tahmin) for i in yelekli)}
 
 
+def birebir(tahmin, gercek):
+    adaylar = sorted(((iou(t, g), i, j) for i, t in enumerate(tahmin) for j, g in enumerate(gercek)
+                      if _ortusur(t, g)), reverse=True)
+    t_dolu, g_dolu = set(), set()
+    for _, i, j in adaylar:
+        if i not in t_dolu and j not in g_dolu:
+            t_dolu.add(i)
+            g_dolu.add(j)
+    return len(t_dolu), len(tahmin) - len(t_dolu), len(gercek) - len(g_dolu)
+
+
 def _sayim(bgr, kutular):
     bgr = pl.yumusat(pl.on_isle(bgr)[0])
     maskeler = {s: np.zeros(bgr.shape[:2], np.uint8) for s in ("yelek", "makine", "insan")}

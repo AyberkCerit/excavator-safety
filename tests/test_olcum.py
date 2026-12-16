@@ -140,3 +140,11 @@ def test_kayit_degerlendir_insan_alani():
     assert r["insan"] == {"kesinlik": 1.0, "bulma": 1.0, "yelekli_bulma": 1.0,
                           "tespit": 2, "insan_uzerinde": 2, "insan": 2, "insan_bulunan": 2,
                           "yelekli": 2, "yelekli_bulunan": 2}
+
+
+def test_birebir_buyuk_lekeyi_ve_parcayi_bir_kez_sayar():
+    insanlar = [(100, 100, 20, 50), (130, 100, 20, 50), (160, 100, 20, 50)]
+    assert olcum.birebir([(95, 95, 90, 60)], insanlar) == (1, 0, 2)
+    assert olcum.birebir([(100, 100, 20, 20), (100, 125, 20, 20)], insanlar[:1]) == (1, 1, 0)
+    assert olcum.birebir([(500, 10, 20, 50)], insanlar) == (0, 1, 3)
+    assert olcum.birebir([], insanlar) == (0, 0, 3)
