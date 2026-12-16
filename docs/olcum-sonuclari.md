@@ -214,3 +214,22 @@ Videoda her işçinin uzaklığı son yarım saniyenin ortancasıdır; son 5 kar
 Bu yalnız titremeyi ölçer; gerçek uzaklık bilinmediği için doğruluk ölçülmedi. Yanlış "tehlike" kareleri azalmadı (217 → 228). Fotoğraf sonuçları değişmedi.
 
 Gazebo için aday yöntem: kamera yüksekliği ve eğiminden yer düzlemiyle uzaklık, yelek boyu yöntemiyle gerçek uzaklığa karşı karşılaştırılacak.
+
+### Çimen ve makine kolu süzgeci
+
+`yelek_disi` yalnız kamera modunda çalışır:
+
+- **Çimen:** yan kenara değen, en/boy > 0,9, ton ≥ 36, parlaklık < 215 ve içinde yelek rengi (ton < 30 ya da parlaklık ≥ 235) %5'ten az. Loş fotoğrafta (ön işleme uygulanınca) kapalıdır.
+- **Kol:** en/boy < 0,3, ton < 24, parlaklık sapması < 9.
+
+| | Önce | Sonra |
+|---|---|---|
+| Kabin videosu, tehlike karesi (2403 karede) | 228 | 64 |
+| Ayar, yakın işçide uyarı | 392/427 | 391/427 |
+| Ayar, boş yerde uyarı | 86 | 82 |
+| Test, yakın işçide uyarı | 108/121 | 108/121 |
+| Test, boş yerde uyarı | 17 | 17 |
+
+- Sınırlar bu videoya bakılarak seçildi; videodaki düşüş bağımsız bir sonuç değildir.
+- %5 şartı, test setindeki bir hata görülünce eklendi: ilk sürüm ağaçla birleşen üç yakın işçiyi siliyordu. Test seti bu süzgeç için tamamen bağımsız sayılmaz.
+- Fotoğraflarda belirgin kazanç yok. Videoda kalan tehlike kareleri çoğunlukla üst üste görünen iki işçi ve işçiyle birleşen kol.
