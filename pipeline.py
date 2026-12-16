@@ -331,6 +331,7 @@ class Ayar:
     yelek_onceligi: bool = True
     yelek_tohum_esik: float | None = 0.6
     oran_esikleri: dict = field(default_factory=lambda: {"yelek": 0.4, "makine": 0.4})
+    makine_renk: tuple | None = ((8, 40, 0), (35, 255, 255))
     mod: str = "dis"
     cokgenler: dict | None = None
 
@@ -358,7 +359,11 @@ def renk_maskesi(bgr, ayar, sinif):
         if sinif == "yelek" and ayar.yelek_tohum_esik:
             return histerezis_izdusum(bgr, ayar.oranlar[sinif], ayar.oran_esikleri[sinif],
                                       ayar.yelek_tohum_esik)
-        return geri_izdusum(bgr, ayar.oranlar[sinif], ayar.oran_esikleri[sinif])
+        maske = geri_izdusum(bgr, ayar.oranlar[sinif], ayar.oran_esikleri[sinif])
+        if sinif == "makine" and ayar.makine_renk:
+            hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+            maske &= cv2.inRange(hsv, *(np.array(u) for u in ayar.makine_renk))
+        return maske
     return hsv_maske(bgr, ayar.profiller[sinif])
 
 

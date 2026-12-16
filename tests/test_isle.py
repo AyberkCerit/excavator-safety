@@ -190,3 +190,16 @@ def test_isle_yelek_tohumu():
     assert len(pl.isle(bgr, ayar(**a)).yelekler) == 1
     assert pl.isle(bgr, ayar(yelek_tohum_esik=0.6, **a)).yelekler == []
     assert len(pl.isle(bgr, ayar(yelek_tohum_esik=0.45, **a)).yelekler) == 1
+
+
+def test_makine_modeli_sari_olmayan_pikseli_almaz():
+    hsv = np.zeros((90, 120, 3), np.uint8)
+    hsv[:30] = (22, 220, 220)
+    hsv[30:60] = (110, 200, 120)
+    hsv[60:] = (22, 15, 90)
+    bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    oranlar = {"makine": np.ones((30, 32, 32), np.float32)}
+    m = pl.renk_maskesi(bgr, pl.Ayar({}, oranlar=oranlar), "makine")
+    assert m[:30].all() and not m[30:].any()
+    m = pl.renk_maskesi(bgr, pl.Ayar({}, oranlar=oranlar, makine_renk=None), "makine")
+    assert m.all()
