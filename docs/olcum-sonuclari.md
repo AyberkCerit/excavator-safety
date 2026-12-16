@@ -133,3 +133,7 @@ Uyarı verilen kare: 0026'da 51 → 55 / 92, 0027'de 65 → 73 / 98. 0026'dakile
 **Denenip eklenmeyenler (geliştirme, ortalama F1; başlangıç 0.504, seçilen 0.515):** bulunan işçiyi arka plana öğretmemek 0.472; renk şartı sıkılaştırılmamış birikim 0.35-0.45 (sallanan bitkiler); son tespit yerlerini tutan iz haritası en iyi 0.520 (kazanç küçük, ek karmaşıklık); canlı turuncu-sarıyı da kanıt saymak 0.516.
 
 **Kalan sınırlar (0027, vincin yanı):** koyu giysili kişinin kıpırtısı görülüyor ama yelek rengi yok; turuncu yelekli ise bulunmadığı karelerin çoğunda neredeyse hiç kıpırdamıyor. Sallanan vinç kolu bazen işçi sanılıyor (0026). Hız yaklaşık 60 ms / kare (önce 40 ms).
+
+## Fotoğrafta makine kutusu fazla geniş (2026-12-16)
+
+Seçilen 24 karede makine kutusu ortanca olarak resmin 0.95'ini kaplıyor (etiketlerde 0.35); 19 karede resmin 0.8'inden büyük. Makine maskesinin ortanca 0.48'i etiketli makinenin dışında (toprak, koyu pantolon, gökyüzü). Bu yüzden yelek bulunan 20 karenin hepsi "tehlike" çıkıyor, "uzak" etiketliler de dahil. IoU ≥ 0.3 ölçütü bunu gizliyor; makine F1 0.85 bu notla birlikte verilmeli.
