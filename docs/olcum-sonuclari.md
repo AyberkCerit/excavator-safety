@@ -190,3 +190,12 @@ Gerçek seviye, etiketli yelek boyundan aynı formülle çıkarıldı; yani öl�
 - Sınırlar: yeleksiz kişi bulunmaz; eğilen, yarısı görünen ya da yeleği parçalanan işçi olduğundan uzak görünür; 360 derece görüntünün bükülmesi hesaba katılmıyor.
 
 Elle çizilen makine alanlarıyla (Ayberk, 23 kare; 1 karede kutu) uyarı uyuşması 17/24, otomatikle aynı.
+
+## Kabin videosu denemesi (2026-12-17)
+
+Ekskavatör kabininden çekilmiş 80 saniyelik bir YouTube videosu (Supercar Blondie, V7kI11Qv1_E) `demo.py` ile işlendi. Etiket yok, sonuçlara gözle bakıldı; başarı oranı değildir. Lisansı belirtilmediği için video depoya konmadı (`veri/ham/kabin/`).
+
+- 4-7 m civarındaki fosforlu kıyafetli işçilerin çoğu bulunuyor, çoğunlukla "dikkat" çıkıyor. Kadraj kenarındaki ve kolun arkasındaki işçi bazen kaçıyor.
+- 2,5 saniyede bir bakılan 33 karede 5 "tehlike" çıktı, hepsi yanlış: 4'ü çimen, 1'i ekskavatörün kolu. Sarı-turuncu römorkta da küçük yanlış kutular var.
+- Kıyafet pantolonla birlikte fosforlu olduğunda kutu büyüyebiliyor ve işçi olduğundan yakın görünüyor.
+- Ayar bu videoya göre değiştirilmedi.
