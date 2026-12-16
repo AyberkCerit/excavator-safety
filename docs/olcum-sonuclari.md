@@ -52,3 +52,33 @@ Notlar:
 - İnsan kesinliği parçalı tespiti ödüllendirir: bir insanın üstündeki her parça ayrı "doğru" sayılır (birleştirme yok ve watershed satırları). Ayarları karşılaştırırken "insan dışı tespit" sütunu daha adildir.
 - Bu ölçütte ilk gün ile son hal arasındaki fark, yelek kutusu ölçütündekinden küçük: yelekli insan bulma 0.71 → 0.79, yanlış alarm 84 → 73. Yelek F1'deki büyük artışın çoğu kutuların daha doğru çizilmesinden geliyor.
 - Yeleksiz insanlar renkle bulunamaz; "tüm insanları bulma" bu yüzden 0.54'te kalıyor (yöntemin sınırı).
+
+## Video başlangıç ölçümü: CrowdTrack (2026-12-16)
+
+Fotoğraf yöntemi hiç değiştirilmeden, 6 sabit kamera dizisinde her 10. karede çalıştırıldı.
+
+| Dizi | İnsan bulma | Yanlış alarm / kare | Makine bulunan kare |
+|---|---|---|---|
+| 0024 | 0/1362 (0.00) | 0.0 | 120/120 |
+| 0026 | 23/2683 (0.01) | 0.7 | 102/102 |
+| 0027 | 51/3023 (0.02) | 0.0 | 108/108 |
+| 0028 | 0/1567 (0.00) | 0.0 | 120/120 |
+| 0029 | 13/1082 (0.01) | 0.0 | 75/75 |
+| 0030 | 43/989 (0.04) | 0.0 | 57/57 |
+| Toplam | 130/10706 (0.01) | 0.1 | 582/582 |
+
+Nedenler:
+- Renk modeli bu kameralara taşınmıyor: işçi gövdesindeki en yüksek yelek oranının ortancası 0024, 0028 ve 0029'da 0.15-0.18, eşik 0.4.
+- Boyut sınırı: rengi tutan 0030'da yelek lekesinin ortancası görüntünün 0.00015'i, alt sınır 0.001.
+- **Makine maskesi genellemiyor:** iş makinesi görünmeyen 0024, 0028, 0029 ve 0030 dizilerinde de her karede (372/372) makine bulundu; örnek karelerde görüntünün %20-45'i makine sayıldı. Fotoğraf setindeki makine F1 0.85 yalnız içinde makine olan karelerde ölçüldü (`veri.buyuk_set` makinesiz kareleri atlıyor), yani makinesiz sahnedeki yanlış alarmı göstermiyor. Raporda 0.85 bu notla birlikte verilmeli.
+- 0030'un 270. karesi kaynakta bozuk (alt kısmı gri).
+
+Hareket denemesi (atılacak kod; yalnız geliştirme dizileri 0024, 0027, 0029; MOG2, geçmiş 1000 kare, ilk 100 kare ısınma):
+
+| Dizi | Hareket + gevşek renk (0.05): bulma / yanlış alarm | Yalnız gevşek renk (0.10): bulma / yanlış alarm |
+|---|---|---|
+| 0024 | 0.77 / 1.3 | 0.34 / 42.6 |
+| 0027 | 0.22 / 2.4 | 0.32 / 37.2 |
+| 0029 | 0.47 / 0.2 | 0.90 / 17.3 |
+
+Merkez ölçütü büyük lekelere cömert: aynı denemede IoU ≥ 0.3 ile bulma 0.20, 0.13 ve 0.23.
