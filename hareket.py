@@ -18,6 +18,10 @@ class HareketAyar:
     max_en: float = 0.16
     hafiza: int = 0
     benzerlik: float = 0.7
+    birikim: int = 50
+    birikim_esik: float = 0.2
+    guclu_renk: float = 0.15
+    guclu_min_oran: float = 0.000005
 
 
 @dataclass
@@ -62,17 +66,33 @@ class HareketBulucu:
             history=self.ayar.gecmis, varThreshold=self.ayar.var_esik, detectShadows=True)
         self.no = 0
         self.izler = []
+        self.enerji = None
 
     def hareket_maskesi(self, yumusak):
         olcek = yumusak.shape[0] / 720
         on = np.where(self.arka.apply(yumusak) == 255, 255, 0).astype(np.uint8)
+        if self.ayar.birikim:
+            self.biriktir(on)
         on = cv2.morphologyEx(on, cv2.MORPH_OPEN, _cekirdek(3, 3, olcek))
         return cv2.morphologyEx(on, cv2.MORPH_CLOSE, _cekirdek(5, 9, olcek))
 
-    def adaylar(self, yumusak, maske):
+    def biriktir(self, on):
+        if self.enerji is None:
+            self.enerji = np.zeros(on.shape, np.float32)
+        cv2.accumulateWeighted(on / np.float32(255), self.enerji, 1 / self.ayar.birikim)
+
+    def kipirdayanlar(self, yumusak, adaylar):
+        a = self.ayar
+        maske = np.where(self.enerji >= a.birikim_esik, 255, 0).astype(np.uint8)
+        maske = cv2.morphologyEx(maske, cv2.MORPH_CLOSE, _cekirdek(5, 9, maske.shape[0] / 720))
+        bulunan = self.adaylar(yumusak, maske, a.guclu_renk, a.guclu_min_oran)
+        return [Aday(b.kutu, False) for b in bulunan
+                if not any(_ortusur(b.kutu, c.kutu) for c in adaylar)]
+
+    def adaylar(self, yumusak, maske, renk_esik=None, renk_min_oran=None):
         a, (H, W) = self.ayar, maske.shape
         hsv = cv2.cvtColor(yumusak, cv2.COLOR_BGR2HSV)
-        yelek = self.oran.ravel()[pl._hucre(hsv, self.oran.shape)] >= a.renk_esik
+        yelek = self.oran.ravel()[pl._hucre(hsv, self.oran.shape)] >= (renk_esik or a.renk_esik)
         n, etiket, ist, _ = cv2.connectedComponentsWithStats(maske, connectivity=8)
         renkli = np.bincount(etiket[yelek], minlength=n)
         sonuc = []
@@ -80,7 +100,7 @@ class HareketBulucu:
             x, y, w, h, alan = (int(v) for v in ist[i])
             if alan < a.min_oran * H * W or h > a.max_boy * H or w > a.max_en * W:
                 continue
-            if renkli[i] >= a.renk_min_oran * H * W:
+            if renkli[i] >= (renk_min_oran or a.renk_min_oran) * H * W:
                 sonuc.append(Aday((x, y, w, h)))
         return sonuc
 
@@ -91,6 +111,8 @@ class HareketBulucu:
         if self.no <= self.ayar.isinma:
             return []
         adaylar = self.adaylar(yumusak, maske)
+        if self.ayar.birikim:
+            adaylar = adaylar + self.kipirdayanlar(yumusak, adaylar)
         return adaylar + self.hatirla(yumusak, adaylar) if self.ayar.hafiza else adaylar
 
     def hatirla(self, yumusak, adaylar):

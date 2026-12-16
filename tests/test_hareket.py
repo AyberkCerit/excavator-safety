@@ -35,7 +35,7 @@ def oran():
 
 
 def bulucu(oran, **k):
-    return hr.HareketBulucu(oran, hr.HareketAyar(**{"isinma": 20, "gecmis": 200, "hafiza": 0, **k}))
+    return hr.HareketBulucu(oran, hr.HareketAyar(**{"isinma": 20, "gecmis": 200, "hafiza": 0, "birikim": 0, **k}))
 
 
 def oynat(b, kareler):
@@ -142,3 +142,37 @@ def test_demo_video_klasorden_uretir(oran, tmp_path, capsys):
     assert int(v.get(cv2.CAP_PROP_FRAME_COUNT)) == 34
     cikis = capsys.readouterr()
     assert "tehlike" in cikis.out and "000003.jpg" in cikis.err
+
+
+def kipirdayan(n, x=176, genlik=1):
+    rng = np.random.default_rng(1)
+    kareler = []
+    for _ in range(n):
+        k = kisi(zemin(), x, 150)
+        if genlik:
+            cx = x + 2 + int(rng.integers(0, 16))
+            cv2.line(k, (cx, 160), (cx, 179), (230, 230, 230), 1)
+        kareler.append(k)
+    return kareler
+
+
+def test_birikim_yerinde_kipirdayan_isciyi_bulur(oran):
+    kareler = kipirdayan(80)
+    assert oynat(bulucu(oran, birikim=0, min_oran=0.0005), kareler)[-1] == []
+    (a,) = oynat(bulucu(oran, birikim=20, birikim_esik=0.1, min_oran=0.0005), kareler)[-1]
+    assert not a.hareketli and abs(a.kutu[0] + a.kutu[2] / 2 - 186) < 10
+
+
+def test_birikim_soluk_renkli_kipirtiyi_almaz(oran):
+    b = bulucu(oran * 0.2, birikim=20, birikim_esik=0.1, min_oran=0.0005)
+    assert oynat(b, kipirdayan(80))[-1] == []
+
+
+def test_birikim_hic_kipirdamayani_bulmaz(oran):
+    assert oynat(bulucu(oran, birikim=20), kipirdayan(80, genlik=0))[-1] == []
+
+
+def test_birikim_yuruyeni_iki_kez_saymaz(oran):
+    s = oynat(bulucu(oran, birikim=20), [zemin()] * 25 + yuruyen(40))
+    assert all(sum(a.hareketli for a in k) == 1 for k in s[-10:])
+    assert all(not hr._ortusur(a.kutu, c.kutu) for k in s[-10:] for a in k for c in k if a is not c)
