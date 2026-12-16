@@ -157,3 +157,13 @@ Sınırlar: yalnız sabit kamera; uzun süre kıpırdamayan işçi kaybolur; yan
 ## Değişiklik (2026-12-17, Ayberk'in kararı)
 
 Ana kullanım makine üstü kameradır. Makine bulunmaz, kamera makine kabul edilir. Uyarı, yelek boyundan hesaplanan kameraya uzaklıkla verilir (`mod="kamera"`, `demo.py` varsayılanı). Dışarıdan bakan kamera (`mod="dis"`) ve elle çizilen makine alanı karşılaştırma için durur.
+
+## Gazebo tasarımı (2026-12-17, Ayberk onayladı)
+
+- Gazebo Jetty (gz sim 10), ROS yok; görüntü `gz.transport` ile Python'a gelir.
+- Basit şekillerden sarı ekskavatör; üstünde dört yöne bakan dört kamera (360 derece), ekranda 2x2 görüntü ve tek genel uyarı.
+- 2-3 yelekli işçi; biri makineye yürür, uyarı güvenli → dikkat → tehlike değişir.
+- Uzaklık: kamera yüksekliği ve eğimi bilindiği için yelek altının yere göre yeri (`yerden_uzaklik`); yelek boyu yöntemi karşılaştırma için kalır. Gerçek uzaklığa karşı hata, ayakta ve eğilen işçiyle ölçülür.
+- Elenen seçenek: tek kamera (sade, ama yan ve arka kör kalır).
+- Yedek: gösterimin kaydedilmiş videosu.
+- Yelek malzemesi hafif ışır; gerçek fosforlu kumaşı taklit eder, raporda belirtilir.

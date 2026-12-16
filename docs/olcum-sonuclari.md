@@ -233,3 +233,18 @@ Gazebo için aday yöntem: kamera yüksekliği ve eğiminden yer düzlemiyle uza
 - Sınırlar bu videoya bakılarak seçildi; videodaki düşüş bağımsız bir sonuç değildir.
 - %5 şartı, test setindeki bir hata görülünce eklendi: ilk sürüm ağaçla birleşen üç yakın işçiyi siliyordu. Test seti bu süzgeç için tamamen bağımsız sayılmaz.
 - Fotoğraflarda belirgin kazanç yok. Videoda kalan tehlike kareleri çoğunlukla üst üste görünen iki işçi ve işçiyle birleşen kol.
+
+## Gazebo: uzaklık hatası (2026-12-17)
+
+`gazebo/olc.py`: 4 kamera, 9 uzaklık (1,5-8 m), 5 açı, iki duruş; toplam 360 konum, tek kare, yumuşatmasız.
+
+| | Bulunan | Yöntem | Ort. hata | Seviye doğru | Olduğundan güvenli |
+|---|---|---|---|---|---|
+| Ayakta | 171/180 | yelek boyu | 0,94 m | %78 | %2 |
+| | | yerden | 0,19 m | %99 | %1 |
+| Eğilen | 167/180 | yelek boyu | 0,72 m | %73 | %22 |
+| | | yerden | 0,98 m | %89 | %0 |
+
+- Eğilen işçide yerden yöntemi yaklaşık 1 m yakın gösteriyor; hata güvenli yönde.
+- Oranlar yalnız yeleğin bulunduğu konumlardandır. Bulunamayan konumların nedeni incelenmedi.
+- Koşullar elverişli: zemin düz, kamera yüksekliği ve eğimi tam biliniyor, yelek altı sahnede de formülde de 0,9 m, yelek malzemesi hafif ışıyor. Gerçek sahada hata daha büyük olur.

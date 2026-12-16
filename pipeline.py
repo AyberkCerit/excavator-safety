@@ -307,6 +307,30 @@ def kameraya_uzaklik(boy, goruntu_boyu, ayar):
     return ayar.odak * ayar.yelek_boyu * goruntu_boyu / boy
 
 
+def yerden_uzaklik(kutu, boyut, ayar):
+    # Bakış yönü
+    boy, en = boyut
+    x, y, w, h = kutu
+    f = ayar.odak * boy
+    sag, asagi = (x + w / 2 - en / 2) / f, (y + h - boy / 2) / f
+    c, s = np.cos(ayar.kamera_egim), np.sin(ayar.kamera_egim)
+    ileri, inis = c - asagi * s, s + asagi * c
+    if inis <= 0.02:
+        return None
+
+    # Yelek altı
+    t = (ayar.kamera_yukseklik - ayar.yelek_alti) / inis
+    return float(t * np.hypot(ileri, sag))
+
+
+def kamera_uzakligi(kutu, boyut, ayar):
+    if ayar.kamera_yukseklik is not None:
+        metre = yerden_uzaklik(kutu, boyut, ayar)
+        if metre is not None:
+            return metre
+    return kameraya_uzaklik(kutu[3], boyut[0], ayar)
+
+
 def cokgen_seviyesi(yelek, dikkat, tehlike):
     x, y, w, h = yelek.kutu
     nokta = (float(x + w / 2), float(y + h - 1))
@@ -343,6 +367,9 @@ class Ayar:
     dikkat_m: float = 6.0
     tehlike_m: float = 3.0
     renk_suzgeci: bool = True
+    kamera_yukseklik: float | None = None
+    kamera_egim: float = 0.0
+    yelek_alti: float = 0.9
 
 
 @dataclass
@@ -447,7 +474,7 @@ def isle(goruntu, ayar, alanlar=None):
                                              ayar.cokgenler["tehlike"]), None, None, None))
     elif ayar.mod == "kamera":
         for y in yelekler:
-            metre = kameraya_uzaklik(y.kutu[3], bgr.shape[0], ayar)
+            metre = kamera_uzakligi(y.kutu, bgr.shape[:2], ayar)
             uyarilar.append((seviye(metre, ayar.dikkat_m, ayar.tehlike_m), metre, None, None))
     elif makineler:
         makine_alani = np.zeros_like(temiz_makine)
