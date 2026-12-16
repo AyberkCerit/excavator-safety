@@ -151,3 +151,5 @@ Ayberk'in kararı: notebook bekler, önce video. Fotoğraf yöntemi CrowdTrack v
 Değerlendirilen öteki yollar: renk modelini kameralara göre yeniden eğitmek (yelek etiketi yok, her kamerada tekrar gerekir); yalnız renk eşiğini gevşetmek (kare başına 17-43 yanlış alarm).
 
 Sınırlar: yalnız sabit kamera; uzun süre kıpırdamayan işçi kaybolur; yan yana işçiler tek leke olabilir.
+
+**Ek (2026-12-16, Ayberk "duran işçileri çöz" dedi):** 3. maddedeki hafızanın yerini *kıpırtı birikimi* aldı. Küçük hareketler 50 kare boyunca biriktirilir; hareket kanıtı zayıf olduğu için daha güçlü yelek rengi (0.05 yerine 0.15) istenir. Hafıza kodu duruyor, varsayılan kapalı.

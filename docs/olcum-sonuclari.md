@@ -111,3 +111,25 @@ Notlar:
 - Yan yana işçiler tek leke oluyor: 0030'da insanların 0.82'si bir lekenin içinde, bire bir bulma 0.29. Yelek lekesine göre bölme denendi, geliştirme F1'i 0.504'ten 0.520'ye çıktı; kazanç küçük olduğu için eklenmedi.
 - Yoldan geçen araçlar işçi sanılabiliyor (0026).
 - Hız: 1280x720 karede ortalama yaklaşık 40 ms (tek iş parçacığı).
+
+## Duran işçiler: kıpırtı birikimi (2026-12-16)
+
+**Neden kaçıyorlardı:** 0027'de 25 kare önce ve sonrası içinde boyunun onda birinden az yer değiştiren işçilerin 0.19'u, boyundan fazla yer değiştirenlerin 0.76'sı bulunuyordu. Kaçanların 0.68'i hareket maskesinde hiç yoktu.
+
+**Çözüm:** küçük hareketler 50 kare boyunca biriktirilir (`kipirdayanlar`). Bu yolla gelen leke daha güçlü yelek rengi ister. "Duran" = aynı pencerede boyunun dörtte birinden az yer değiştiren kişi.
+
+| | Bulma | Kesinlik | F1 | Duran işçi bulma | İnsan dışı tespit / kare |
+|---|---|---|---|---|---|
+| Ayrılan, önce | 0.37 | 0.73 | 0.49 | 0.35 | 2.2 |
+| **Ayrılan, sonra** | 0.44 | 0.70 | 0.54 | 0.48 | 3.2 |
+| Geliştirme, önce | 0.45 | 0.62 | 0.52 | 0.43 | 3.1 |
+| Geliştirme, sonra | 0.49 | 0.59 | 0.54 | 0.52 | 4.2 |
+
+Ayrılan diziler (sonra): 0026 F1 0.52 (duran 0.27 → 0.42), 0028 F1 0.61 (0.41 → 0.53), 0030 F1 0.43 (0.67, değişmedi; öncesi 0.44).
+Uyarı verilen kare: 0026'da 51 → 55 / 92, 0027'de 65 → 73 / 98. 0026'dakilerin hepsinde, 0027'de 69'unda uyarı gerçek bir kişiye denk geliyor.
+
+**Ölçüm notu:** ayrılan dizilere bu değişiklikle ikinci kez bakıldı. Ayar yalnız geliştirme dizilerinde seçildi ve ölçümden önce commit'lendi, ama "yalnız bir kez bakıldı" artık denemez.
+
+**Denenip eklenmeyenler (geliştirme, ortalama F1; başlangıç 0.504, seçilen 0.515):** bulunan işçiyi arka plana öğretmemek 0.472; renk şartı sıkılaştırılmamış birikim 0.35-0.45 (sallanan bitkiler); son tespit yerlerini tutan iz haritası en iyi 0.520 (kazanç küçük, ek karmaşıklık); canlı turuncu-sarıyı da kanıt saymak 0.516.
+
+**Kalan sınırlar (0027, vincin yanı):** koyu giysili kişinin kıpırtısı görülüyor ama yelek rengi yok; turuncu yelekli ise bulunmadığı karelerin çoğunda neredeyse hiç kıpırdamıyor. Sallanan vinç kolu bazen işçi sanılıyor (0026). Hız yaklaşık 60 ms / kare (önce 40 ms).
