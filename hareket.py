@@ -107,3 +107,19 @@ class HareketBulucu:
                 duran.append(Aday(iz.kutu, False))
         self.izler = kalan + [Iz(c.kutu, yumusak[_dilim(c.kutu)].copy(), self.no) for c in bos]
         return duran
+
+
+def uzaklik_haritasi(cokgen, boyut):
+    if cokgen is None:
+        return None
+    disi = np.full(boyut, 255, np.uint8)
+    cv2.fillPoly(disi, [np.array(cokgen, np.int32)], 0)
+    return cv2.distanceTransform(disi, cv2.DIST_L2, 5)
+
+
+def uyari(kutu, harita, dikkat=1.0, tehlike=0.5):
+    if harita is None:
+        return "belirsiz", float("inf")
+    x, y, w, h = kutu
+    norm = float(harita[max(y, 0):y + h, max(x, 0):x + w].min()) / h
+    return pl.seviye(norm, dikkat, tehlike), norm

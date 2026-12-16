@@ -102,3 +102,22 @@ def test_tek_karelik_parlama_hafizaya_girmez(oran):
     b = bulucu(oran, hafiza=100)
     oynat(b, kareler)
     assert b.izler == []
+
+
+def test_uyari_seviyeleri():
+    harita = hr.uzaklik_haritasi([[400, 100], [500, 100], [500, 300], [400, 300]], (360, 640))
+    def uyari(x):
+        return hr.uyari((x, 150, 20, 50), harita, dikkat=1.0, tehlike=0.5)
+    assert uyari(420) == ("tehlike", 0.0)
+    assert uyari(370)[0] == "tehlike" and uyari(370)[1] == pytest.approx(0.2, abs=0.05)
+    assert uyari(345)[0] == "dikkat"
+    assert uyari(100)[0] == "guvenli"
+
+
+def test_uyari_kare_disina_tasan_kutu():
+    harita = hr.uzaklik_haritasi([[0, 0], [50, 0], [50, 50], [0, 50]], (360, 640))
+    assert hr.uyari((-5, -5, 20, 50), harita)[0] == "tehlike"
+
+
+def test_makine_yoksa_belirsiz():
+    assert hr.uyari((10, 10, 20, 50), hr.uzaklik_haritasi(None, (360, 640))) == ("belirsiz", float("inf"))
