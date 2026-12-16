@@ -11,7 +11,8 @@ from pipeline import bgr_yap
 
 ENTER = 13
 PENCERE = "makine alani"
-YARDIM = "Sol tik: nokta | Sag tik: geri al | Enter: alani bitir / sonraki | r: bastan | Esc: cik"
+YARDIM = ("Sol tik: nokta | Sag tik: geri al | Enter: alani bitir / sonraki | "
+          "r: bastan | g: onceki foto | Esc: cik")
 
 
 class Cizici:
@@ -30,6 +31,8 @@ class Cizici:
     def tus(self, t):
         if t == 27:
             return "cik"
+        if t == ord("g"):
+            return "onceki"
         if t == ord("r"):
             self.alanlar, self.noktalar = [], []
         elif t in (ENTER, 10):
@@ -64,6 +67,13 @@ def kaydet(yol, ad, alanlar):
     Path(yol).write_text(json.dumps(veri, indent=1), encoding="utf-8")
 
 
+def acik_mi():
+    try:
+        return cv2.getWindowProperty(PENCERE, cv2.WND_PROP_VISIBLE) >= 1
+    except cv2.error:
+        return False
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("girdi")
@@ -80,24 +90,33 @@ def main(argv=None):
     print(YARDIM)
     cv2.namedWindow(PENCERE, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO | cv2.WINDOW_GUI_NORMAL)
     cv2.resizeWindow(PENCERE, 900, 900)
-    for i, yol in enumerate(dosyalar, 1):
+    i, adim = 0, 1
+    while 0 <= i < len(dosyalar):
+        yol = dosyalar[i]
         goruntu = oku(yol)
         if goruntu is None:
             print(f"okunamadi, atlandi: {yol.name}", file=sys.stderr)
+            i += adim
             continue
-        c = Cizici(bgr_yap(goruntu), var.get(yol.name, ()))
+        c = Cizici(bgr_yap(goruntu), yukle(a.kayit).get(yol.name, ()))
         cv2.setMouseCallback(PENCERE, c.fare)
-        cv2.setWindowTitle(PENCERE, f"{i}/{len(dosyalar)} {yol.name}")
+        cv2.setWindowTitle(PENCERE, f"{i + 1}/{len(dosyalar)} {yol.name}")
         durum = None
         while durum is None:
             cv2.imshow(PENCERE, c.ciz())
             durum = c.tus(cv2.waitKey(20) & 0xFF)
-            if cv2.getWindowProperty(PENCERE, cv2.WND_PROP_VISIBLE) < 1:
+            if not acik_mi():
                 durum = "cik"
         if durum == "cik":
             break
+        if durum == "onceki":
+            adim, i = -1, max(i - 1, 0)
+            if i == 0:
+                adim = 1
+            continue
         kaydet(a.kayit, yol.name, c.alanlar)
         print(f"{yol.name}: {len(c.alanlar)} alan")
+        adim, i = 1, i + 1
     cv2.destroyAllWindows()
     return 0
 

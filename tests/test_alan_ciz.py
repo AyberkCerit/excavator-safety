@@ -66,3 +66,36 @@ def test_kaydet_bos_alan_kaydi_siler(tmp_path):
     ac.kaydet(yol, "a.png", [[[0, 0], [9, 0], [9, 9]]])
     ac.kaydet(yol, "a.png", [])
     assert json.loads(yol.read_text()) == {}
+
+
+def sahte_pencere(monkeypatch, tuslar, gorunur=lambda *_: 1.0):
+    sira = iter(tuslar)
+    for ad in ("namedWindow", "resizeWindow", "setMouseCallback", "setWindowTitle", "imshow",
+               "destroyAllWindows"):
+        monkeypatch.setattr(cv2, ad, lambda *a: None)
+    monkeypatch.setattr(cv2, "waitKey", lambda ms: next(sira))
+    monkeypatch.setattr(cv2, "getWindowProperty", gorunur)
+
+
+def klasor(tmp_path):
+    for ad in ("a.png", "b.png"):
+        cv2.imwrite(str(tmp_path / ad), np.zeros((20, 20, 3), np.uint8))
+    return tmp_path
+
+
+def test_pencere_kapatilinca_cokmez(tmp_path, monkeypatch):
+    def kapali(*_):
+        raise cv2.error("pencere yok")
+    sahte_pencere(monkeypatch, [255], kapali)
+    assert ac.main([str(klasor(tmp_path)), "--kayit", str(tmp_path / "k.json")]) == 0
+
+
+def test_g_onceki_fotografa_doner(tmp_path, monkeypatch, capsys):
+    sahte_pencere(monkeypatch, [ac.ENTER, ord("g"), ac.ENTER, ac.ENTER])
+    ac.main([str(klasor(tmp_path)), "--kayit", str(tmp_path / "k.json")])
+    assert [s.split(":")[0] for s in capsys.readouterr().out.splitlines()[1:]] == ["a.png", "a.png", "b.png"]
+
+
+def test_g_ilk_fotografta_kalir(tmp_path, monkeypatch):
+    sahte_pencere(monkeypatch, [ord("g"), 27])
+    assert ac.main([str(klasor(tmp_path)), "--kayit", str(tmp_path / "k.json")]) == 0
