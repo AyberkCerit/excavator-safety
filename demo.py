@@ -1,6 +1,7 @@
 import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import cv2
@@ -9,11 +10,38 @@ import numpy as np
 import pipeline as pl
 
 UZANTILAR = {".png", ".jpg", ".jpeg", ".bmp"}
+VIDEOLAR = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
 
 
 def oku(yol):
     veri = np.fromfile(str(yol), np.uint8)
     return cv2.imdecode(veri, cv2.IMREAD_UNCHANGED) if veri.size else None
+
+
+def video_isle(yol, ayar, cikti, goster=False, alan=None):
+    video = cv2.VideoCapture(str(yol))
+    fps = video.get(cv2.CAP_PROP_FPS) or 30
+    yazici, sayim = None, Counter()
+    while True:
+        var, kare = video.read()
+        if not var:
+            break
+        s = pl.isle(kare, ayar, alan)
+        sonuc = s.ara["sonuc"]
+        if yazici is None:
+            boy, en = sonuc.shape[:2]
+            yazici = cv2.VideoWriter(str(cikti / f"{yol.stem}_sonuc.mp4"),
+                                     cv2.VideoWriter_fourcc(*"mp4v"), fps, (en, boy))
+        yazici.write(sonuc)
+        sayim[s.genel_seviye] += 1
+        if goster:
+            cv2.imshow("sonuc", sonuc)
+            if cv2.waitKey(1) == 27:
+                break
+    video.release()
+    if yazici is not None:
+        yazici.release()
+    return sayim
 
 
 def main(argv=None):
@@ -42,12 +70,20 @@ def main(argv=None):
 
     alanlar = json.loads(Path(a.alan).read_text(encoding="utf-8")) if a.alan else {}
     girdi = Path(a.girdi)
-    dosyalar = sorted(p for p in girdi.iterdir() if p.suffix.lower() in UZANTILAR) \
+    dosyalar = sorted(p for p in girdi.iterdir() if p.suffix.lower() in UZANTILAR | VIDEOLAR) \
         if girdi.is_dir() else [girdi]
     cikti = Path(a.cikti)
     cikti.mkdir(parents=True, exist_ok=True)
 
     for yol in dosyalar:
+        if yol.suffix.lower() in VIDEOLAR:
+            sayim = video_isle(yol, ayar, cikti, a.goster, alanlar.get(yol.name))
+            if sayim:
+                print(f"{yol.name}: {sum(sayim.values())} kare, "
+                      + ", ".join(f"{k} {n}" for k, n in sayim.most_common()))
+            else:
+                print(f"okunamadi, atlandi: {yol.name}", file=sys.stderr)
+            continue
         goruntu = oku(yol)
         if goruntu is None:
             print(f"okunamadi, atlandi: {yol.name}", file=sys.stderr)
