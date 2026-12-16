@@ -15,6 +15,8 @@ Lisans, arşivdeki COCO dosyalarının `licenses` alanından okundu (`CC BY 4.0`
 - Seçimde yalnız sarı makineli kareler var. Setlerde yelekli insanla turuncu makinenin birlikte olduğu kare bulunamadı.
 - `etiketler.json`: kare başına ışık, makine rengi, yakın/uzak durumu, ayar/ölçüm bölümü ve kutular.
 
+- `ornek/`: `analiz.ipynb` için aynı iki setten seçilen 5 net kare (hepsi train bölümünden): `tehlike_1` (construction-safety 539), `tehlike_2` (construction-safety 535), `guvenli` (excavators 2191), `los_makine` (excavators 709), `los_yelek` (construction-safety 499).
+
 ## Video: CrowdTrack
 
 Sabit güvenlik kamerası dizileri, `Fleyderer/CrowdTrack-MOT` (https://huggingface.co/datasets/Fleyderer/CrowdTrack-MOT, Apache-2.0); asıl kaynak `Loseevaya/CrowdTrack`. Atıf: Fu vd., *CrowdTrack: A Benchmark for Difficult Multiple Pedestrian Tracking in Real Scenarios*, arXiv:2507.02479, 2025.

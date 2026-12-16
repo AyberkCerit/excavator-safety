@@ -155,10 +155,10 @@
 
 **Kullanır:** `incele`, `isle`, `degerlendir`, `ablasyon`.
 
-- [ ] Bölümler: veri özeti (kare sayısı, renk ve ışık dağılımı) → 3 örneğin V histogramı (önce/sonra) → her ölçüm karesi için panel (orijinal, ön işlenmiş, iki maske, temiz maskeler, sonuç) → ölçüm tablosu (sınıf × renk) → ablasyon tablosu → başarısız örnekler.
-- [ ] Figürler `cikti/rapor/` altına PNG olarak.
-- [ ] Doğrulama: notebook `nbclient` ile baştan sona hatasız çalışır (`python -m nbclient`/küçük betik), `cikti/rapor/` dolar.
-- [ ] Commit: `docs: add analysis notebook and figures`
+- [x] Bölümler: veri özeti (kare sayısı, renk ve ışık dağılımı) → 3 örneğin V histogramı (önce/sonra) → her ölçüm karesi için panel (orijinal, ön işlenmiş, iki maske, temiz maskeler, sonuç) → ölçüm tablosu (sınıf × renk) → ablasyon tablosu → başarısız örnekler.
+- [x] Figürler `cikti/rapor/` altına PNG olarak.
+- [x] Doğrulama: notebook `nbclient` ile baştan sona hatasız çalışır (`python -m nbclient`/küçük betik), `cikti/rapor/` dolar.
+- [x] Commit: `docs: add analysis notebook and figures`
 
 ### Task 11 (Görev 11): Rapor ve slaytlar
 
