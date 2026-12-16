@@ -209,3 +209,41 @@ def test_eksik_yazisi_yalniz_bulunamayani_soyler():
     assert pl.eksik_yazisi([], [1]) == "yelek bulunamadi"
     assert pl.eksik_yazisi([1], []) == "makine bulunamadi"
     assert pl.eksik_yazisi([], []) == "makine ve yelek bulunamadi"
+
+
+ALAN = [[100, 300], [300, 300], [300, 450], [100, 450]]
+
+
+def test_isle_elle_cizilen_alan_makinenin_yerini_alir():
+    s = pl.isle(sahne(yelek_x=310, makine=False), ayar(), [ALAN])
+    assert s.genel_seviye == "tehlike"
+    assert [m.kutu for m in s.makineler] == [(100, 300, 201, 151)]
+
+
+def test_isle_elle_cizilen_alanda_sari_toprak_sayilmaz():
+    bgr = sahne(yelek_x=600)
+    uzak = [[10, 10], [60, 10], [60, 60], [10, 60]]
+    s = pl.isle(bgr, ayar(), [uzak])
+    assert len(s.makineler) == 1
+    assert s.genel_seviye == "guvenli"
+
+
+def test_isle_makinenin_onundeki_isci_kaybolmaz():
+    s = pl.isle(sahne(yelek_x=200), ayar(), [ALAN])
+    assert len(s.yelekler) == 1
+    assert s.genel_seviye == "tehlike"
+
+
+def test_isle_iki_alan_iki_makine():
+    ikinci = [[400, 100], [500, 100], [500, 200], [400, 200]]
+    assert len(pl.isle(sahne(yelek_x=310), ayar(), [ALAN, ikinci]).makineler) == 2
+
+
+def test_demo_alan_dosyasini_kullanir(tmp_path, capsys):
+    cv2.imwrite(str(tmp_path / "s.png"), sahne(yelek_x=310, makine=False))
+    profil, alan = tmp_path / "p.json", tmp_path / "a.json"
+    pl.profilleri_kaydet(PROFILLER, profil)
+    alan.write_text(json.dumps({"s.png": [ALAN]}))
+    demo.main([str(tmp_path / "s.png"), "--cikti", str(tmp_path / "c"), "--profil", str(profil),
+               "--alan", str(alan)])
+    assert "1 makine, elle" in capsys.readouterr().out

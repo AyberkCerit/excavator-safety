@@ -23,6 +23,7 @@ def main(argv=None):
     ap.add_argument("--goster", action="store_true")
     ap.add_argument("--mod", choices=["dis", "makine_ustu"], default="dis")
     ap.add_argument("--cokgen")
+    ap.add_argument("--alan")
     ap.add_argument("--profil", default="profiller.json")
     a = ap.parse_args(argv)
 
@@ -38,6 +39,7 @@ def main(argv=None):
     ayar = pl.Ayar(profiller=pl.profilleri_yukle(a.profil), mod=a.mod, cokgenler=cokgenler,
                    oranlar=oranlar)
 
+    alanlar = json.loads(Path(a.alan).read_text(encoding="utf-8")) if a.alan else {}
     girdi = Path(a.girdi)
     dosyalar = sorted(p for p in girdi.iterdir() if p.suffix.lower() in UZANTILAR) \
         if girdi.is_dir() else [girdi]
@@ -49,9 +51,11 @@ def main(argv=None):
         if goruntu is None:
             print(f"okunamadi, atlandi: {yol.name}", file=sys.stderr)
             continue
-        s = pl.isle(goruntu, ayar)
+        alan = alanlar.get(yol.name)
+        s = pl.isle(goruntu, ayar, alan)
         cv2.imwrite(str(cikti / f"{yol.stem}_sonuc.png"), s.ara["sonuc"])
-        print(f"{yol.name}: {s.genel_seviye} ({len(s.yelekler)} yelek, {len(s.makineler)} makine)")
+        print(f"{yol.name}: {s.genel_seviye} ({len(s.yelekler)} yelek, {len(s.makineler)} makine"
+              f"{', elle' if alan else ''})")
         if a.goster:
             cv2.imshow("sonuc", s.ara["sonuc"])
             if cv2.waitKey(0) == 27:

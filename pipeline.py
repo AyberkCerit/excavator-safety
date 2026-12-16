@@ -367,7 +367,16 @@ def renk_maskesi(bgr, ayar, sinif):
     return hsv_maske(bgr, ayar.profiller[sinif])
 
 
-def isle(goruntu, ayar):
+def alan_bilesenleri(alanlar, boyut):
+    sonuc = []
+    for a in alanlar:
+        maske = np.zeros(boyut, np.uint8)
+        cv2.fillPoly(maske, [np.array(a, np.int32)], 255)
+        sonuc.append(Bilesen(maske, cv2.boundingRect(maske), int(np.count_nonzero(maske))))
+    return sonuc
+
+
+def isle(goruntu, ayar, alanlar=None):
     # Giriş
     bgr = bgr_yap(goruntu)
     uygulanan = []
@@ -381,13 +390,16 @@ def isle(goruntu, ayar):
     makine_m = renk_maskesi(yumusak, ayar, "makine")
     if ayar.yelek_onceligi:
         makine_m = cv2.bitwise_and(makine_m, cv2.bitwise_not(yelek_m))
-    if ayar.mod == "makine_ustu":
+    if ayar.mod == "makine_ustu" or alanlar:
         makine_m = np.zeros_like(makine_m)
     k = cekirdek_boyu(bgr)
     temiz_yelek, temiz_makine = temizle(yelek_m, k), temizle(makine_m, k)
     temiz_yelek = kapat(temiz_yelek, k, ayar.yelek_kapama)
     temiz_makine = kapat(temiz_makine, k, ayar.makine_kapama)
     yelekler, makineler = ayir(temiz_yelek, temiz_makine, ayar.sekil)
+    if alanlar:
+        makineler = alan_bilesenleri(alanlar, bgr.shape[:2])
+        temiz_makine = np.bitwise_or.reduce([m.maske for m in makineler])
     if ayar.watershed:
         yelekler = [p for y in yelekler for p in yelekleri_bol(y)]
 
@@ -410,7 +422,7 @@ def isle(goruntu, ayar):
     sonuc = Sonuc({"orijinal": bgr, "on_islenmis": on, "yelek_maske": yelek_m,
                    "makine_maske": makine_m, "temiz_yelek": temiz_yelek,
                    "temiz_makine": temiz_makine}, yelekler, makineler, uyarilar, genel, uygulanan)
-    sonuc.ara["sonuc"] = ciz(bgr, sonuc, ayar)
+    sonuc.ara["sonuc"] = ciz(bgr, sonuc, ayar, alanlar)
     return sonuc
 
 
@@ -419,14 +431,16 @@ def eksik_yazisi(yelekler, makineler):
     return " ve ".join(eksik) + " bulunamadi"
 
 
-def ciz(bgr, sonuc, ayar=None):
+def ciz(bgr, sonuc, ayar=None, alanlar=None):
     cikti = bgr.copy()
     kalin = max(2, cekirdek_boyu(bgr) // 2)
     olcek = max(0.6, min(bgr.shape[:2]) / 640)
     if ayar is not None and ayar.mod == "makine_ustu":
         for ad in ("dikkat", "tehlike"):
             cv2.polylines(cikti, [ayar.cokgenler[ad].reshape(-1, 1, 2)], True, RENK[ad], kalin)
-    for m in sonuc.makineler:
+    for a in alanlar or ():
+        cv2.polylines(cikti, [np.array(a, np.int32)], True, (255, 0, 0), kalin)
+    for m in () if alanlar else sonuc.makineler:
         x, y, w, h = m.kutu
         cv2.rectangle(cikti, (x, y), (x + w, y + h), (255, 0, 0), kalin)
     uyarilar = sonuc.uyarilar or [(None, None, None, None)] * len(sonuc.yelekler)
