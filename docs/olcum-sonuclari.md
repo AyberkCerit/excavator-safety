@@ -153,3 +153,20 @@ Seçilen 24 karede makine kutusu ortanca olarak resmin 0.95'ini kaplıyor (etike
 Yelek sonuçları değişmedi. 24 karede uyarı: 19 tehlike, 1 dikkat, 4 belirsiz. Uyarı uyuşması yine 17/24; "uzak" etiketli 5 karenin hiçbiri doğru çıkmıyor.
 
 Kalan sınırlar: sarımsı toprak, sarı baret ve bazen ten makine sayılabiliyor; resimdeki uzaklık derinliği bilmiyor (arkadaki makine yakın görünüyor). Daha sıkı doygunluk, küçük parçaları atma ve daha yüksek eşik ayar setinde F1'i düşürdü.
+
+## Etiketleme ve makinenin elle çizilmesi (2026-12-17)
+
+**Etiket sonucu değiştiriyor mu?** Yalnız train bölümünde denendi (yarısı öğrenme, 300 kare ölçüm). Yelek F1 (IoU 0.3): 24 kare 0.36, 494 kare 0.43, GrabCut ile taklit edilen piksel boyama 0.43, ölçüm kareleri de öğretilince 0.44. Makine F1 (IoU 0.5): 21 kare 0.37, 430 kare 0.40, boyama 0.28 (makinede taklit boyama kaba).
+
+**Makine başarısı boyuta bağlı** (F1, IoU 0.5):
+
+| Makinenin kapladığı alan | Ayrılan set, en büyük makine (107 kare) | Train, ortanca makine (300 kare) |
+|---|---|---|
+| %25'ten küçük | 0.12 | 0.14 |
+| %25-50 | 0.68 | 0.43 |
+| %50'den büyük | 0.92 | 0.78 |
+| Toplam | 0.73 | 0.42 |
+
+Ayrılan setteki makineler daha büyük olduğu için 0.73 tek başına iyimserdir.
+
+**Elle çizim:** `alan_ciz.py` ile çizilen alan makine maskesinin yerine geçer (`isle(goruntu, ayar, alanlar)`). 24 karede çizim yerine onaylı makine kutuları verildiğinde uyarı uyuşması değişmedi: 17/24, uzak kareler 0/5. Dört taslak çizimde iki uzak kare (1331, 2028) "tehlike"den "dikkat"e indi; ikisi de hâlâ "güvenli" değil. Kalan nedenler: derinlik bilgisi yok, yelek sanılan turuncu araç ve bariyerler, bulunamayan yelekler. Gerçek çizimlerle ölçüm Ayberk'in çizimini bekliyor.
