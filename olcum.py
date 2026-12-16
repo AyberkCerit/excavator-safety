@@ -60,6 +60,31 @@ def insan_olcutu(tahmin, insanlar, yelekler):
             "yelekli_bulunan": sum(any(_ortusur(t, i) for t in tahmin) for i in yelekli)}
 
 
+def _kamera_seviyesi(kutular, boy, ayar):
+    if not kutular:
+        return "belirsiz"
+    metre = pl.kameraya_uzaklik(max(b[3] for b in kutular), boy, ayar)
+    return pl.seviye(metre, ayar.dikkat_m, ayar.tehlike_m)
+
+
+def kamera_olcutu(tahmin, yelekler, insanlar, boy, ayar):
+    insanda = [t for t in tahmin if any(_ortusur(t, i) for i in insanlar + yelekler)]
+    bosta = [t for t in tahmin if t not in insanda]
+    return {"gercek": _kamera_seviyesi(yelekler, boy, ayar),
+            "tahmin": _kamera_seviyesi(insanda, boy, ayar),
+            "bos_uyari": sum(_kamera_seviyesi([t], boy, ayar) != "guvenli" for t in bosta)}
+
+
+def kamera_degerlendir(kayitlar, ayar):
+    sonuc = []
+    for k in kayitlar:
+        kutular = {s: [b for c, b in k.kutular if c == s] for s in ("yelek", "insan")}
+        tahmin = [y.kutu for y in pl.isle(k.goruntu, ayar).yelekler]
+        sonuc.append(kamera_olcutu(tahmin, kutular["yelek"], kutular["insan"],
+                                   k.goruntu.shape[0], ayar))
+    return sonuc
+
+
 def birebir(tahmin, gercek):
     adaylar = sorted(((iou(t, g), i, j) for i, t in enumerate(tahmin) for j, g in enumerate(gercek)
                       if _ortusur(t, g)), reverse=True)

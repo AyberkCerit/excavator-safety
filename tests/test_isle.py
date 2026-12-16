@@ -104,7 +104,7 @@ def test_demo_bozuk_dosyayi_atlar(tmp_path, capsys):
     pl.profilleri_kaydet(PROFILLER, profil)
     cikti = tmp_path / "cikti"
 
-    kod = demo.main([str(girdi), "--cikti", str(cikti), "--profil", str(profil)])
+    kod = demo.main([str(girdi), "--mod", "dis", "--cikti", str(cikti), "--profil", str(profil)])
 
     assert kod == 0
     assert [p.name for p in cikti.iterdir()] == ["sahne_sonuc.png"]
@@ -168,7 +168,7 @@ def test_demo_profilin_yanindaki_modeli_kullanir(tmp_path, capsys):
     profil = tmp_path / "p.json"
     pl.profilleri_kaydet(PROFILLER, profil)
     pl.modeli_kaydet({"makine": np.zeros((30, 32, 32), np.float32)}, tmp_path / "renk_modeli.npz")
-    assert demo.main([str(tmp_path / "s.png"), "--cikti", str(tmp_path / "c"), "--profil", str(profil)]) == 0
+    assert demo.main([str(tmp_path / "s.png"), "--mod", "dis", "--cikti", str(tmp_path / "c"), "--profil", str(profil)]) == 0
     assert "belirsiz" in capsys.readouterr().out
 
 
@@ -247,3 +247,41 @@ def test_demo_alan_dosyasini_kullanir(tmp_path, capsys):
     demo.main([str(tmp_path / "s.png"), "--cikti", str(tmp_path / "c"), "--profil", str(profil),
                "--alan", str(alan)])
     assert "1 makine, elle" in capsys.readouterr().out
+
+
+def test_kameraya_uzaklik_boyla_ters_orantili():
+    a = ayar(mod="kamera", yelek_boyu=0.6, odak=1.0)
+    assert pl.kameraya_uzaklik(128, 640, a) == 3.0
+    assert pl.kameraya_uzaklik(64, 640, a) == 6.0
+
+
+def test_kamera_modu_seviyeleri():
+    genis = pl.SekilEsikleri(yelek_min_oran=0.0002, yelek_max_oran=0.9, yelek_min_dikeylik=0.8,
+                             yelek_birlestirme=0.0, ucgen_max=1.0)
+    for boy, beklenen in ((160, "tehlike"), (80, "dikkat"), (40, "guvenli")):
+        s = pl.isle(sahne(yelek_x=400, makine=False, yelek_boy=(boy // 2, boy)),
+                    ayar(mod="kamera", sekil=genis))
+        assert s.genel_seviye == beklenen
+        assert abs(s.uyarilar[0][1] - 0.6 * 640 / boy) < 0.5
+
+
+def test_kamera_modu_makineyi_aramaz():
+    s = pl.isle(sahne(yelek_x=310), ayar(mod="kamera"))
+    assert s.makineler == [] and len(s.yelekler) == 1
+
+
+def test_kamera_modu_yelek_yoksa_guvenli_demez():
+    assert pl.isle(sahne(), ayar(mod="kamera")).genel_seviye == "belirsiz"
+
+
+def test_eksik_yazisi_kamera_modunda_makineyi_sormaz():
+    assert pl.eksik_yazisi([], [], "kamera") == "yelek bulunamadi"
+
+
+def test_demo_varsayilani_kamera(tmp_path, capsys):
+    cv2.imwrite(str(tmp_path / "s.png"), sahne(yelek_x=310, yelek_boy=(60, 80)))
+    profil = tmp_path / "p.json"
+    pl.profilleri_kaydet(PROFILLER, profil)
+    demo.main([str(tmp_path / "s.png"), "--cikti", str(tmp_path / "c"), "--profil", str(profil)])
+    cikti = capsys.readouterr().out
+    assert "dikkat" in cikti and "m)" in cikti and "makine" not in cikti

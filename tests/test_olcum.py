@@ -148,3 +148,22 @@ def test_birebir_buyuk_lekeyi_ve_parcayi_bir_kez_sayar():
     assert olcum.birebir([(100, 100, 20, 20), (100, 125, 20, 20)], insanlar[:1]) == (1, 1, 0)
     assert olcum.birebir([(500, 10, 20, 50)], insanlar) == (0, 1, 3)
     assert olcum.birebir([], insanlar) == (0, 0, 3)
+
+
+def test_kamera_olcutu_en_yakin_isciye_bakar():
+    ayar = pl.Ayar(profiller={}, mod="kamera")
+    yelekler = [(0, 0, 80, 160), (300, 0, 20, 40)]
+    insanlar = [(0, 0, 100, 400), (290, 0, 50, 110)]
+    s = olcum.kamera_olcutu([(0, 0, 40, 80), (500, 300, 60, 160)], yelekler, insanlar, 640, ayar)
+    assert s == {"gercek": "tehlike", "tahmin": "dikkat", "bos_uyari": 1}
+
+
+def test_kamera_olcutu_yelek_yoksa_belirsiz():
+    ayar = pl.Ayar(profiller={}, mod="kamera")
+    s = olcum.kamera_olcutu([], [], [], 640, ayar)
+    assert s == {"gercek": "belirsiz", "tahmin": "belirsiz", "bos_uyari": 0}
+
+
+def test_kamera_olcutu_uzak_bos_tespit_uyari_sayilmaz():
+    ayar = pl.Ayar(profiller={}, mod="kamera")
+    assert olcum.kamera_olcutu([(0, 0, 20, 30)], [], [], 640, ayar)["bos_uyari"] == 0

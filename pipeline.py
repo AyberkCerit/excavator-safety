@@ -182,7 +182,7 @@ def bilesenler(maske, min_alan):
 class SekilEsikleri:
     makine_min_oran: float = 0.02
     yelek_min_oran: float = 0.001
-    yelek_max_oran: float = 0.2
+    yelek_max_oran: float = 0.35
     yelek_min_dikeylik: float = 0.5
     cakisma_max: float = 0.5
     yelek_birlestirme: float = 0.25
@@ -303,6 +303,10 @@ def seviye(norm, dikkat=3.0, tehlike=1.5):
     return "guvenli"
 
 
+def kameraya_uzaklik(boy, goruntu_boyu, ayar):
+    return ayar.odak * ayar.yelek_boyu * goruntu_boyu / boy
+
+
 def cokgen_seviyesi(yelek, dikkat, tehlike):
     x, y, w, h = yelek.kutu
     nokta = (float(x + w / 2), float(y + h - 1))
@@ -334,6 +338,10 @@ class Ayar:
     makine_renk: tuple | None = ((8, 40, 0), (35, 255, 255))
     mod: str = "dis"
     cokgenler: dict | None = None
+    yelek_boyu: float = 0.6
+    odak: float = 1.0
+    dikkat_m: float = 6.0
+    tehlike_m: float = 3.0
 
 
 @dataclass
@@ -390,7 +398,7 @@ def isle(goruntu, ayar, alanlar=None):
     makine_m = renk_maskesi(yumusak, ayar, "makine")
     if ayar.yelek_onceligi:
         makine_m = cv2.bitwise_and(makine_m, cv2.bitwise_not(yelek_m))
-    if ayar.mod == "makine_ustu" or alanlar:
+    if ayar.mod in ("makine_ustu", "kamera") or alanlar:
         makine_m = np.zeros_like(makine_m)
     k = cekirdek_boyu(bgr)
     temiz_yelek, temiz_makine = temizle(yelek_m, k), temizle(makine_m, k)
@@ -409,6 +417,10 @@ def isle(goruntu, ayar, alanlar=None):
         for y in yelekler:
             uyarilar.append((cokgen_seviyesi(y, ayar.cokgenler["dikkat"],
                                              ayar.cokgenler["tehlike"]), None, None, None))
+    elif ayar.mod == "kamera":
+        for y in yelekler:
+            metre = kameraya_uzaklik(y.kutu[3], bgr.shape[0], ayar)
+            uyarilar.append((seviye(metre, ayar.dikkat_m, ayar.tehlike_m), metre, None, None))
     elif makineler:
         makine_alani = np.zeros_like(temiz_makine)
         for m in makineler:
@@ -426,7 +438,9 @@ def isle(goruntu, ayar, alanlar=None):
     return sonuc
 
 
-def eksik_yazisi(yelekler, makineler):
+def eksik_yazisi(yelekler, makineler, mod="dis"):
+    if mod != "dis":
+        return "yelek bulunamadi"
     eksik = [ad for ad, liste in (("makine", makineler), ("yelek", yelekler)) if not liste]
     return " ve ".join(eksik) + " bulunamadi"
 
@@ -444,14 +458,18 @@ def ciz(bgr, sonuc, ayar=None, alanlar=None):
         x, y, w, h = m.kutu
         cv2.rectangle(cikti, (x, y), (x + w, y + h), (255, 0, 0), kalin)
     uyarilar = sonuc.uyarilar or [(None, None, None, None)] * len(sonuc.yelekler)
-    for yelek, (sev, _, p1, p2) in zip(sonuc.yelekler, uyarilar):
+    for yelek, (sev, uzak, p1, p2) in zip(sonuc.yelekler, uyarilar):
         x, y, w, h = yelek.kutu
         renk = RENK.get(sev, (0, 255, 0))
         cv2.rectangle(cikti, (x, y), (x + w, y + h), renk, kalin)
         if p1 is not None:
             cv2.line(cikti, p1, p2, renk, kalin)
+        if ayar is not None and ayar.mod == "kamera":
+            for r, k in (((0, 0, 0), kalin + 2), (renk, max(1, kalin - 1))):
+                cv2.putText(cikti, f"{uzak:.1f} m", (x, max(y - 6, 14)), cv2.FONT_HERSHEY_SIMPLEX,
+                            olcek, r, k, cv2.LINE_AA)
     if sonuc.genel_seviye == "belirsiz":
-        yazi, renk = eksik_yazisi(sonuc.yelekler, sonuc.makineler), (200, 200, 200)
+        yazi, renk = eksik_yazisi(sonuc.yelekler, sonuc.makineler, ayar.mod if ayar else "dis"), (200, 200, 200)
     else:
         yazi, renk = sonuc.genel_seviye.upper(), RENK[sonuc.genel_seviye]
     for r, k in (((0, 0, 0), kalin + 4), (renk, kalin)):

@@ -21,11 +21,12 @@ def main(argv=None):
     ap.add_argument("girdi")
     ap.add_argument("--cikti", default="cikti/demo")
     ap.add_argument("--goster", action="store_true")
-    ap.add_argument("--mod", choices=["dis", "makine_ustu"], default="dis")
+    ap.add_argument("--mod", choices=["kamera", "dis", "makine_ustu"])
     ap.add_argument("--cokgen")
     ap.add_argument("--alan")
     ap.add_argument("--profil", default="profiller.json")
     a = ap.parse_args(argv)
+    a.mod = a.mod or ("dis" if a.alan else "kamera")
 
     cokgenler = None
     if a.mod == "makine_ustu":
@@ -53,9 +54,13 @@ def main(argv=None):
             continue
         alan = alanlar.get(yol.name)
         s = pl.isle(goruntu, ayar, alan)
+        if a.mod == "kamera":
+            yakin = min((u[1] for u in s.uyarilar), default=None)
+            ek = f", en yakin {yakin:.1f} m" if yakin else ""
+        else:
+            ek = f", {len(s.makineler)} makine{', elle' if alan else ''}"
         cv2.imwrite(str(cikti / f"{yol.stem}_sonuc.png"), s.ara["sonuc"])
-        print(f"{yol.name}: {s.genel_seviye} ({len(s.yelekler)} yelek, {len(s.makineler)} makine"
-              f"{', elle' if alan else ''})")
+        print(f"{yol.name}: {s.genel_seviye} ({len(s.yelekler)} yelek{ek})")
         if a.goster:
             cv2.imshow("sonuc", s.ara["sonuc"])
             if cv2.waitKey(0) == 27:
