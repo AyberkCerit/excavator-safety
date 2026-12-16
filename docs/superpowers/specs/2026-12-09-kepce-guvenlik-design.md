@@ -136,3 +136,18 @@ Proje/
 - Yeni adımlar: parça birleştirme (boyut süzgecinden önce), histogram geri izdüşümü.
 - Yeni ölçüt: **çalışan bulundu** (tespit ile gerçek yelek kutusunun merkezlerinden biri ötekinin içinde). Kutu örtüşmesi ölçütüyle (IoU ≥ 0.3) birlikte raporlanır.
 - Seçilen 24 kareye eşik ayarı sırasında iki kez bakıldı; raporda belirtilir.
+
+## Değişiklik (2026-12-16): sabit kamera videosu için hareket + renk
+
+Ayberk'in kararı: notebook bekler, önce video. Fotoğraf yöntemi CrowdTrack videolarında insanların 0.01'ini buldu. Ayberk'in onayladığı tasarım:
+
+1. **Hareket:** MOG2 arka plan çıkarma, gölgeler atılır. İlk kareler ısınma, çıktı verilmez.
+2. **Renk kontrolü:** hareketli lekede yelek modeline gevşek eşikle uyan yeterli piksel varsa işçi adayı.
+3. **Kısa hafıza:** hareketi biten aday, bulunduğu yerin görüntüsü değişmediği sürece sınırlı sayıda kare tutulur.
+4. **Makine alanı:** her sabit sahnede bir kez elle çizilen çokgen. Makine renk maskesi videoda kullanılmaz (makinesiz 372 karenin hepsinde makine buldu).
+5. **Uyarı:** işçi ile makine alanı arasındaki uzaklık, kişi yüksekliğine bölünür.
+6. **Ölçüm:** ayar 0024, 0027, 0029; son ölçüm 0026, 0028, 0030, bir kez. 0026 ile 0027 ve 0029 ile 0030 aynı yerden; tamamen yeni sahne yalnız 0028.
+
+Değerlendirilen öteki yollar: renk modelini kameralara göre yeniden eğitmek (yelek etiketi yok, her kamerada tekrar gerekir); yalnız renk eşiğini gevşetmek (kare başına 17-43 yanlış alarm).
+
+Sınırlar: yalnız sabit kamera; uzun süre kıpırdamayan işçi kaybolur; yan yana işçiler tek leke olabilir.
