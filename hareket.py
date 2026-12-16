@@ -8,12 +8,12 @@ import pipeline as pl
 
 @dataclass
 class HareketAyar:
-    gecmis: int = 1000
-    var_esik: float = 25.0
+    gecmis: int = 3000
+    var_esik: float = 12.0
     isinma: int = 100
     renk_esik: float = 0.05
     renk_min_oran: float = 0.000013
-    min_oran: float = 0.00013
+    min_oran: float = 0.00007
     max_boy: float = 0.42
     max_en: float = 0.16
     hafiza: int = 0
