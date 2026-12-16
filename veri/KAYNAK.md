@@ -29,3 +29,5 @@ Sabit güvenlik kamerası dizileri, `Fleyderer/CrowdTrack-MOT` (https://huggingf
 - `veri.dizi_indir` kareleri 1280 piksel genişliğe küçültür, kutuları aynı oranda ölçekler. Dosyalar `veri/ham/crowdtrack/` altında, depoya girmez.
 - Etiket yalnız insan kutusu: yelek ve makine etiketi yok. Yelekli ve yeleksiz kişi ayrılmıyor; 0026'da yoldan geçen motosikletliler de insan olarak etiketli.
 - Gerçek kare hızı bilinmiyor (`seqinfo.ini`'deki 25, setin kendi notuna göre yer tutucu).
+- Diziler tek sürekli çekim değil. Ekrandaki saate göre 0026 ve 0027 ikişer parçadan oluşuyor (parça içinde saniyede yaklaşık 12 kare), 0028'in ilk yarısı her 25 karede bir ileri atlıyor.
+- `makine_alani.json`: 0026 ve 0027'deki vinç gövdesinin elle çizilmiş çokgeni (1280x720).

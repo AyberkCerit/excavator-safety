@@ -121,3 +121,24 @@ def test_uyari_kare_disina_tasan_kutu():
 
 def test_makine_yoksa_belirsiz():
     assert hr.uyari((10, 10, 20, 50), hr.uzaklik_haritasi(None, (360, 640))) == ("belirsiz", float("inf"))
+
+
+def test_demo_video_klasorden_uretir(oran, tmp_path, capsys):
+    import json
+
+    import demo_video
+    (tmp_path / "kareler").mkdir()
+    for i, k in enumerate([zemin()] * 25 + yuruyen(10)):
+        cv2.imwrite(str(tmp_path / "kareler" / f"{i:06d}.jpg"), k)
+    (tmp_path / "kareler" / "000003.jpg").write_bytes(b"bozuk")
+    pl.modeli_kaydet({"yelek": oran}, tmp_path / "model.npz")
+    (tmp_path / "alan.json").write_text(json.dumps(
+        {"boyut": [1280, 720], "s": [[300, 200], [400, 200], [400, 600], [300, 600]]}))
+    cikti = tmp_path / "c" / "sonuc.mp4"
+    kod = demo_video.main([str(tmp_path / "kareler"), "--cikti", str(cikti), "--model", str(tmp_path / "model.npz"),
+                           "--alan", str(tmp_path / "alan.json"), "--sahne", "s", "--isinma", "20"])
+    assert kod == 0
+    v = cv2.VideoCapture(str(cikti))
+    assert int(v.get(cv2.CAP_PROP_FRAME_COUNT)) == 34
+    cikis = capsys.readouterr()
+    assert "tehlike" in cikis.out and "000003.jpg" in cikis.err

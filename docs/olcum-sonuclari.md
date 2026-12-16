@@ -82,3 +82,32 @@ Hareket denemesi (atılacak kod; yalnız geliştirme dizileri 0024, 0027, 0029; 
 | 0029 | 0.47 / 0.2 | 0.90 / 17.3 |
 
 Merkez ölçütü büyük lekelere cömert: aynı denemede IoU ≥ 0.3 ile bulma 0.20, 0.13 ve 0.23.
+
+## Video son ölçüm: hareket + renk (2026-12-16)
+
+Ayar 0024, 0027, 0029'da yapıldı; 0026, 0028, 0030'a sabitlenmiş ayarla bir kez bakıldı (bu dizilerde daha önce yalnız fotoğraf yönteminin başlangıç ölçümü ve nedenlerinin teşhisi yapılmıştı). İlk 100 kare ısınma, sonra her 10. kare. Ana ölçüt `olcum.birebir`: her tespit en fazla bir kişiyle eşleşir; birkaç kişiyi kapsayan leke bir kişi, parçalar bir doğru sayılır.
+
+| Ayrılan dizilerin toplamı | Bulma | Kesinlik | F1 | İnsan dışı tespit / kare |
+|---|---|---|---|---|
+| Fotoğraf yöntemi | 0.01 | 0.41 | 0.02 | 0.3 |
+| Yalnız hareket | 0.41 | 0.64 | 0.50 | 3.7 |
+| **Hareket + renk (son hal)** | 0.37 | 0.73 | 0.49 | 2.2 |
+| Hareket + renk + hafıza (50 kare) | 0.40 | 0.66 | 0.50 | 3.3 |
+
+| Dizi (son hal) | Bölüm | Bulma | Kesinlik | F1 | IoU ≥ 0.3 bulma |
+|---|---|---|---|---|---|
+| 0026 | ayrılan | 0.33 | 0.72 | 0.45 | 0.20 |
+| 0028 | ayrılan, yeni sahne | 0.50 | 0.69 | 0.58 | 0.37 |
+| 0030 | ayrılan | 0.29 | 0.88 | 0.44 | 0.25 |
+| 0024 | geliştirme | 0.91 | 0.54 | 0.68 | 0.34 |
+| 0027 | geliştirme | 0.30 | 0.68 | 0.42 | 0.19 |
+| 0029 | geliştirme | 0.27 | 0.87 | 0.42 | 0.24 |
+
+Uyarı (makine alanı elle çizildi, Ayberk'in kontrolü bekleniyor; gerçek seviye insan kutularından hesaplandı): ölçülen karelerin hepsinde gerçek seviye "tehlike". Sistem 0026'da 51/92 karede uyarı verdi (31'i tehlike, 20'si dikkat), 0027'de 65/98 (56 ve 9). Güvenli kare bulunmadığı için yanlış uyarı oranı bu dizilerde ölçülemiyor.
+
+Notlar:
+- Kazancın neredeyse tamamı hareketten geliyor. Renk kontrolü F1'i değiştirmiyor; yanlış alarmı 3.7'den 2.2'ye indiriyor, karşılığında bulma 0.41'den 0.37'ye düşüyor.
+- Hafıza net kazanç vermedi (bulma biraz artıyor, yanlış alarm da), varsayılan kapalı. Bu yüzden duran işçi kaçabiliyor; 0026'da vincin yanında duran yelekli işçi örnek karede bulunmadı.
+- Yan yana işçiler tek leke oluyor: 0030'da insanların 0.82'si bir lekenin içinde, bire bir bulma 0.29. Yelek lekesine göre bölme denendi, geliştirme F1'i 0.504'ten 0.520'ye çıktı; kazanç küçük olduğu için eklenmedi.
+- Yoldan geçen araçlar işçi sanılabiliyor (0026).
+- Hız: 1280x720 karede ortalama yaklaşık 40 ms (tek iş parçacığı).
