@@ -22,11 +22,14 @@ def video_isle(yol, ayar, cikti, goster=False, alan=None):
     video = cv2.VideoCapture(str(yol))
     fps = video.get(cv2.CAP_PROP_FPS) or 30
     yazici, sayim = None, Counter()
+    yumusat = pl.UzaklikYumusatici(max(1, round(fps / 2))) if ayar.mod == "kamera" else None
     while True:
         var, kare = video.read()
         if not var:
             break
         s = pl.isle(kare, ayar, alan)
+        if yumusat:
+            s = yumusat.uygula(s, ayar)
         sonuc = s.ara["sonuc"]
         if yazici is None:
             boy, en = sonuc.shape[:2]

@@ -199,3 +199,18 @@ Ekskavatör kabininden çekilmiş 80 saniyelik bir YouTube videosu (Supercar Blo
 - 2,5 saniyede bir bakılan 33 karede 5 "tehlike" çıktı, hepsi yanlış: 4'ü çimen, 1'i ekskavatörün kolu. Sarı-turuncu römorkta da küçük yanlış kutular var.
 - Kıyafet pantolonla birlikte fosforlu olduğunda kutu büyüyebiliyor ve işçi olduğundan yakın görünüyor.
 - Ayar bu videoya göre değiştirilmedi.
+
+### Uzaklık yumuşatma
+
+Videoda her işçinin uzaklığı son yarım saniyenin ortancasıdır; son 5 karenin ortancası daha yakınsa o kullanılır (yaklaşmaya çabuk, uzaklaşmaya yavaş tepki). Kabin videosu, 30 kare/sn:
+
+| | Kareler arası ortalama fark | 0,5 m üstü sıçrama | Seviye değişimi |
+|---|---|---|---|
+| Net parça, önce | 0,25 m | %14,3 | 4 |
+| Net parça, sonra | 0,06 m | %2,7 | 4 |
+| Tam video, önce | 0,30 m | %12,2 | 190 |
+| Tam video, sonra | 0,14 m | %5,9 | 150 |
+
+Bu yalnız titremeyi ölçer; gerçek uzaklık bilinmediği için doğruluk ölçülmedi. Yanlış "tehlike" kareleri azalmadı (217 → 228). Fotoğraf sonuçları değişmedi.
+
+Gazebo için aday yöntem: kamera yüksekliği ve eğiminden yer düzlemiyle uzaklık, yelek boyu yöntemiyle gerçek uzaklığa karşı karşılaştırılacak.

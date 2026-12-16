@@ -1,5 +1,5 @@
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 import cv2
 import numpy as np
@@ -436,6 +436,45 @@ def isle(goruntu, ayar, alanlar=None):
                    "temiz_makine": temiz_makine}, yelekler, makineler, uyarilar, genel, uygulanan)
     sonuc.ara["sonuc"] = ciz(bgr, sonuc, ayar, alanlar)
     return sonuc
+
+
+def _ortusme(a, b):
+    en = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+    boy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    return max(0, en) * max(0, boy) / min(a[2] * a[3], b[2] * b[3])
+
+
+class UzaklikYumusatici:
+    def __init__(self, pencere=15, esik=0.3):
+        self.pencere, self.esik = pencere, esik
+        self.izler = []
+
+    def uygula(self, sonuc, ayar):
+        # Eşleştir
+        kutular = [y.kutu for y in sonuc.yelekler]
+        ciftler = sorted(((_ortusme(k, iz["kutu"]), i, j) for i, k in enumerate(kutular)
+                          for j, iz in enumerate(self.izler)), reverse=True)
+        es = {}
+        for oran, i, j in ciftler:
+            if oran >= self.esik and i not in es and j not in es.values():
+                es[i] = j
+        eski = self.izler
+        self.izler = [dict(iz, kayip=iz["kayip"] + 1) for j, iz in enumerate(eski)
+                      if j not in es.values() and iz["kayip"] + 1 < self.pencere]
+
+        # Ortanca
+        uyarilar = []
+        for i, kutu in enumerate(kutular):
+            onceki = eski[es[i]]["metreler"] if i in es else []
+            metreler = (onceki + [sonuc.uyarilar[i][1]])[-self.pencere:]
+            self.izler.append({"kutu": kutu, "metreler": metreler, "kayip": 0})
+            kisa = metreler[-max(3, self.pencere // 3):]
+            metre = float(min(np.median(metreler), np.median(kisa)))
+            uyarilar.append((seviye(metre, ayar.dikkat_m, ayar.tehlike_m), metre, None, None))
+        genel = max((u[0] for u in uyarilar), key=SIRA.get, default="belirsiz")
+        yeni = replace(sonuc, uyarilar=uyarilar, genel_seviye=genel, ara=dict(sonuc.ara))
+        yeni.ara["sonuc"] = ciz(sonuc.ara["orijinal"], yeni, ayar)
+        return yeni
 
 
 def eksik_yazisi(yelekler, makineler, mod="dis"):
