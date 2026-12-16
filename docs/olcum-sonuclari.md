@@ -137,3 +137,19 @@ Uyarı verilen kare: 0026'da 51 → 55 / 92, 0027'de 65 → 73 / 98. 0026'dakile
 ## Fotoğrafta makine kutusu fazla geniş (2026-12-16)
 
 Seçilen 24 karede makine kutusu ortanca olarak resmin 0.95'ini kaplıyor (etiketlerde 0.35); 19 karede resmin 0.8'inden büyük. Makine maskesinin ortanca 0.48'i etiketli makinenin dışında (toprak, koyu pantolon, gökyüzü). Bu yüzden yelek bulunan 20 karenin hepsi "tehlike" çıkıyor, "uzak" etiketliler de dahil. IoU ≥ 0.3 ölçütü bunu gizliyor; makine F1 0.85 bu notla birlikte verilmeli.
+
+### Düzeltme: makine tonu sarıyla sınırlandı (2026-12-16)
+
+**Neden:** renk modeli eğitilirken etiket kutusunun içindeki her piksel makine sayıldı; toprak, koyu ve gri tonlar da öğrenildi. Etiket dışına taşan piksellerin 0.55'i soluk (S < 80), 0.58'i sarı dışı tondaydı (ayar seti, 100 kare; gruplar örtüşür).
+**Çözüm:** `Ayar.makine_renk`: ton 8-35, doygunluk en az 40. Ayar setinde seçildi, ölçümden önce commit'lendi.
+
+| Ayrılan set (107 kare, 115 makine) | Önce | Sonra |
+|---|---|---|
+| F1, IoU ≥ 0.3 | 0.85 | 0.86 |
+| F1, IoU ≥ 0.5 | 0.71 | 0.73 |
+| Kutu alanı / gerçek (ortanca) | 1.59 | 1.02 |
+| Makinesiz CrowdTrack karesinde makine bulma (0024, 0029) | 20/20 | 0/20 |
+
+Yelek sonuçları değişmedi. 24 karede uyarı: 19 tehlike, 1 dikkat, 4 belirsiz. Uyarı uyuşması yine 17/24; "uzak" etiketli 5 karenin hiçbiri doğru çıkmıyor.
+
+Kalan sınırlar: sarımsı toprak, sarı baret ve bazen ten makine sayılabiliyor; resimdeki uzaklık derinliği bilmiyor (arkadaki makine yakın görünüyor). Daha sıkı doygunluk, küçük parçaları atma ve daha yüksek eşik ayar setinde F1'i düşürdü.
