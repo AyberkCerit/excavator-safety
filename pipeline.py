@@ -342,6 +342,7 @@ class Ayar:
     odak: float = 1.0
     dikkat_m: float = 6.0
     tehlike_m: float = 3.0
+    renk_suzgeci: bool = True
 
 
 @dataclass
@@ -384,6 +385,30 @@ def alan_bilesenleri(alanlar, boyut):
     return sonuc
 
 
+def cimen_mi(kutu, en, ton, parlaklik):
+    x, _, w, h = kutu
+    kenarda = x <= 2 or x + w >= en - 2
+    return kenarda and w / h > 0.9 and ton >= 36 and parlaklik < 215
+
+
+def kol_mu(kutu, ton, sapma):
+    _, _, w, h = kutu
+    return w / h < 0.3 and ton < 24 and sapma < 9
+
+
+def yelek_disi(bgr, renk_m, yelek, los=False):
+    x, y, w, h = yelek.kutu
+    dilim = np.s_[y:y + h, x:x + w]
+    secili = (yelek.maske[dilim] > 0) & (renk_m[dilim] > 0)
+    if not secili.any():
+        return False
+    hsv = cv2.cvtColor(bgr[dilim], cv2.COLOR_BGR2HSV)[secili]
+    ton, parlaklik = np.median(hsv[:, 0]), np.median(hsv[:, 2])
+    isci_payi = ((hsv[:, 0] < 30) | (hsv[:, 2] >= 235)).mean()
+    cimen = not los and isci_payi < 0.05 and cimen_mi(yelek.kutu, bgr.shape[1], ton, parlaklik)
+    return cimen or kol_mu(yelek.kutu, ton, hsv[:, 2].std())
+
+
 def isle(goruntu, ayar, alanlar=None):
     # Giriş
     bgr = bgr_yap(goruntu)
@@ -410,6 +435,9 @@ def isle(goruntu, ayar, alanlar=None):
         temiz_makine = np.bitwise_or.reduce([m.maske for m in makineler])
     if ayar.watershed:
         yelekler = [p for y in yelekler for p in yelekleri_bol(y)]
+
+    if ayar.mod == "kamera" and ayar.renk_suzgeci:
+        yelekler = [y for y in yelekler if not yelek_disi(bgr, yelek_m, y, bool(uygulanan))]
 
     # Uyarı
     uyarilar = []
