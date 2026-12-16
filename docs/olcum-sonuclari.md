@@ -170,3 +170,23 @@ Kalan sınırlar: sarımsı toprak, sarı baret ve bazen ten makine sayılabiliy
 Ayrılan setteki makineler daha büyük olduğu için 0.73 tek başına iyimserdir.
 
 **Elle çizim:** `alan_ciz.py` ile çizilen alan makine maskesinin yerine geçer (`isle(goruntu, ayar, alanlar)`). 24 karede çizim yerine onaylı makine kutuları verildiğinde uyarı uyuşması değişmedi: 17/24, uzak kareler 0/5. Dört taslak çizimde iki uzak kare (1331, 2028) "tehlike"den "dikkat"e indi; ikisi de hâlâ "güvenli" değil. Kalan nedenler: derinlik bilgisi yok, yelek sanılan turuncu araç ve bariyerler, bulunamayan yelekler. Gerçek çizimlerle ölçüm Ayberk'in çizimini bekliyor.
+
+## Makine üstü kamera (2026-12-17)
+
+Ana kullanım değişti (Ayberk'in kararı): kamera ekskavatörün üstünde, makine aranmıyor. Uyarı, yelek boyundan hesaplanan kameraya uzaklığa göre veriliyor: `uzaklık = odak * 0.6 * görüntü yüksekliği / yelek yüksekliği`, tehlike 3 m, dikkat 6 m. `odak = 1` yaklaşık 53 derece dikey görüş açısı demektir; kalibrasyon yapılmadı, metreler yaklaşıktır. En büyük yelek sınırı 0.2'den 0.35'e çıktı (yakın işçi eleniyordu; ayar setinde tehlike yakalama 341 → 348/427).
+
+Gerçek seviye, etiketli yelek boyundan aynı formülle çıkarıldı; yani ölçülen şey gerçek metre değil, yeleği bulma ve boyunu doğru alma başarısıdır. Ayrılan set, 207 fotoğraf:
+
+| Gerçek | tehlike | dikkat | güvenli | işçi yok |
+|---|---|---|---|---|
+| tehlike (121) | 96 | 12 | 3 | 10 |
+| dikkat (7) | 2 | 2 | 3 | 0 |
+| güvenli (2) | 0 | 1 | 0 | 1 |
+
+- Yakın işçi olan 121 fotoğrafın 108'inde uyarı (tehlike ya da dikkat) çıktı (0.89).
+- İnsan etiketi olmayan yerde uyarı: 17/207 fotoğraf.
+- Yelekli karelerin 121/130'u "tehlike" olduğu için genel doğruluk (98/130 = 0.75) yanıltıcıdır: her kareye "tehlike" demek 0.93 verirdi. Uzak işçi için veri yetersiz.
+- Yelek etiketi olmayan karelerdeki uyarıların çoğu etiketlenmemiş yelek, turuncu giysi ya da barettir; bu yüzden "boş yerde uyarı" insan kutusuna göre sayılıyor.
+- Sınırlar: yeleksiz kişi bulunmaz; eğilen, yarısı görünen ya da yeleği parçalanan işçi olduğundan uzak görünür; 360 derece görüntünün bükülmesi hesaba katılmıyor.
+
+Elle çizilen makine alanlarıyla (Ayberk, 23 kare; 1 karede kutu) uyarı uyuşması 17/24, otomatikle aynı.
