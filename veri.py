@@ -1,6 +1,9 @@
+import io
 import json
 import tarfile
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -56,6 +59,61 @@ def kayitlari_oku(klasor, kaynak, split, goruntu=True):
     for im in coco["images"]:
         bgr = cv2.imread(str(ann.parent / im["file_name"])) if goruntu else None
         yield Kayit(kaynak, split, im["id"], im["file_name"], bgr, kutular.get(im["id"], []))
+
+
+CROWDTRACK = "https://huggingface.co/datasets/Fleyderer/CrowdTrack-MOT/resolve/main/train"
+
+
+def _indir(url, deneme=5):
+    for i in range(deneme):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return r.read()
+        except OSError:
+            if i == deneme - 1:
+                raise
+            time.sleep(2 ** i)
+
+
+def dizi_indir(dizi, hedef, genislik=1280, al=_indir, is_sayisi=8):
+    klasor = Path(hedef) / dizi
+    resimler = klasor / "img1"
+    resimler.mkdir(parents=True, exist_ok=True)
+    gt = np.loadtxt(io.BytesIO(al(f"{CROWDTRACK}/track{dizi}/gt/gt.txt")), delimiter=",", ndmin=2)
+
+    def kare_indir(no):
+        yol = resimler / f"{no:06d}.jpg"
+        if yol.exists():
+            return None
+        bgr = cv2.imdecode(np.frombuffer(al(f"{CROWDTRACK}/track{dizi}/img1/{no:06d}.jpg"), np.uint8),
+                           cv2.IMREAD_COLOR)
+        oran = genislik / bgr.shape[1]
+        kucuk = cv2.resize(bgr, (genislik, round(bgr.shape[0] * oran)), interpolation=cv2.INTER_AREA)
+        gecici = resimler / f"{no:06d}.gecici.jpg"
+        cv2.imwrite(str(gecici), kucuk, [cv2.IMWRITE_JPEG_QUALITY, 95])
+        gecici.replace(yol)
+        return oran
+
+    oran = kare_indir(1)
+    if oran is not None:
+        (klasor / "oran.txt").write_text(repr(oran))
+    oran = float((klasor / "oran.txt").read_text())
+    with ThreadPoolExecutor(is_sayisi) as havuz:
+        list(havuz.map(kare_indir, range(2, int(gt[:, 0].max()) + 1)))
+    gt[:, 2:6] *= oran
+    np.savetxt(klasor / "gt.txt", gt[:, :6], fmt="%.2f", delimiter=",")
+    return klasor
+
+
+def dizi_oku(klasor, adim=1, goruntu=True):
+    klasor = Path(klasor)
+    kutular = {}
+    for no, _, x, y, w, h in np.loadtxt(klasor / "gt.txt", delimiter=",", ndmin=2):
+        kutular.setdefault(int(no), []).append(("insan", tuple(int(round(v)) for v in (x, y, w, h))))
+    for yol in sorted((klasor / "img1").glob("[0-9]*[0-9].jpg"))[::adim]:
+        no = int(yol.stem)
+        yield Kayit("crowdtrack", klasor.name, no, yol.name,
+                    cv2.imread(str(yol)) if goruntu else None, kutular.get(no, []))
 
 
 def kontak_sayfasi(kayitlar, cikti, sutun=8, boyut=160):

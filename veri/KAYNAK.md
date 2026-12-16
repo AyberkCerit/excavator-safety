@@ -14,3 +14,18 @@ Lisans, arşivdeki COCO dosyalarının `licenses` alanından okundu (`CC BY 4.0`
 - Lastikli yükleyici (wheel loader) da makine sayıldı.
 - Seçimde yalnız sarı makineli kareler var. Setlerde yelekli insanla turuncu makinenin birlikte olduğu kare bulunamadı.
 - `etiketler.json`: kare başına ışık, makine rengi, yakın/uzak durumu, ayar/ölçüm bölümü ve kutular.
+
+## Video: CrowdTrack
+
+Sabit güvenlik kamerası dizileri, `Fleyderer/CrowdTrack-MOT` (https://huggingface.co/datasets/Fleyderer/CrowdTrack-MOT, Apache-2.0); asıl kaynak `Loseevaya/CrowdTrack`. Atıf: Fu vd., *CrowdTrack: A Benchmark for Difficult Multiple Pedestrian Tracking in Real Scenarios*, arXiv:2507.02479, 2025.
+
+| Dizi | Sahne | Kare | Özgün boyut |
+|---|---|---|---|
+| 0024 | demiryolu kenarı, yelekli işçiler | 1200 | 2560x1440 |
+| 0026, 0027 | köprü şantiyesi, sarı mobil vinç | 1018, 1076 | 1920x1080 |
+| 0028 | temel çukuru | 1200 | 1920x1080 |
+| 0029, 0030 | işçi yürüme yolu | 749, 567 | 1920x1080 |
+
+- `veri.dizi_indir` kareleri 1280 piksel genişliğe küçültür, kutuları aynı oranda ölçekler. Dosyalar `veri/ham/crowdtrack/` altında, depoya girmez.
+- Etiket yalnız insan kutusu: yelek ve makine etiketi yok. Yelekli ve yeleksiz kişi ayrılmıyor; 0026'da yoldan geçen motosikletliler de insan olarak etiketli.
+- Gerçek kare hızı bilinmiyor (`seqinfo.ini`'deki 25, setin kendi notuna göre yer tutucu).
