@@ -68,3 +68,37 @@ def test_cozunurlukten_bagimsiz(oran):
     a, b = (oynat(bulucu(oran), [zemin(o)] * 25 + yuruyen(10, olcek=o))[-1] for o in (1, 2))
     assert len(a) == len(b) == 1
     assert np.allclose(np.array(b[0].kutu) / 2, a[0].kutu, atol=4)
+
+
+def duran(n, x=176):
+    return [kisi(zemin(), x, 150) for _ in range(n)]
+
+
+def test_hafiza_duran_isciyi_tutar(oran):
+    kareler = [zemin()] * 25 + yuruyen(20) + duran(60)
+    ayar = dict(gecmis=20)
+    assert oynat(bulucu(oran, **ayar), kareler)[-1] == []
+    (a,) = oynat(bulucu(oran, hafiza=100, **ayar), kareler)[-1]
+    assert not a.hareketli and abs(a.kutu[0] + a.kutu[2] / 2 - 186) < 12
+
+
+def test_hafiza_sureyle_sinirli(oran):
+    kareler = [zemin()] * 25 + yuruyen(20) + duran(80)
+    assert oynat(bulucu(oran, gecmis=20, hafiza=10), kareler)[-1] == []
+
+
+def test_hafiza_ayrilan_iscinin_yerini_tutmaz(oran):
+    kareler = [zemin()] * 25 + yuruyen(20) + [zemin()] * 5
+    assert oynat(bulucu(oran, hafiza=100), kareler)[-1] == []
+
+
+def test_hafiza_yuruyen_isciyi_iki_kez_saymaz(oran):
+    s = oynat(bulucu(oran, hafiza=100), [zemin()] * 25 + yuruyen(40))
+    assert [len(a) for a in s[-10:]] == [1] * 10
+
+
+def test_tek_karelik_parlama_hafizaya_girmez(oran):
+    kareler = [zemin()] * 25 + duran(1) + [zemin()] * 3
+    b = bulucu(oran, hafiza=100)
+    oynat(b, kareler)
+    assert b.izler == []

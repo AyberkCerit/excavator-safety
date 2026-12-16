@@ -17,12 +17,37 @@ class HareketAyar:
     max_boy: float = 0.42
     max_en: float = 0.16
     hafiza: int = 0
+    benzerlik: float = 0.7
 
 
 @dataclass
 class Aday:
     kutu: tuple
     hareketli: bool = True
+
+
+@dataclass
+class Iz:
+    kutu: tuple
+    yama: np.ndarray
+    son: int
+    gorulme: int = 1
+
+
+def _dilim(kutu):
+    x, y, w, h = kutu
+    return np.s_[y:y + h, x:x + w]
+
+
+def _ortusur(a, b):
+    def icinde(a, b):
+        x, y = a[0] + a[2] / 2, a[1] + a[3] / 2
+        return b[0] <= x <= b[0] + b[2] and b[1] <= y <= b[1] + b[3]
+    return icinde(a, b) or icinde(b, a)
+
+
+def _benzer(a, b):
+    return float(cv2.matchTemplate(a, b, cv2.TM_CCOEFF_NORMED)[0, 0])
 
 
 def _cekirdek(en, boy, olcek):
@@ -36,6 +61,7 @@ class HareketBulucu:
         self.arka = cv2.createBackgroundSubtractorMOG2(
             history=self.ayar.gecmis, varThreshold=self.ayar.var_esik, detectShadows=True)
         self.no = 0
+        self.izler = []
 
     def hareket_maskesi(self, yumusak):
         olcek = yumusak.shape[0] / 720
@@ -64,4 +90,20 @@ class HareketBulucu:
         self.no += 1
         if self.no <= self.ayar.isinma:
             return []
-        return self.adaylar(yumusak, maske)
+        adaylar = self.adaylar(yumusak, maske)
+        return adaylar + self.hatirla(yumusak, adaylar) if self.ayar.hafiza else adaylar
+
+    def hatirla(self, yumusak, adaylar):
+        a, bos, kalan, duran = self.ayar, list(adaylar), [], []
+        for iz in self.izler:
+            es = next((c for c in bos if _ortusur(c.kutu, iz.kutu)), None)
+            if es:
+                bos.remove(es)
+                kalan.append(Iz(es.kutu, yumusak[_dilim(es.kutu)].copy(), self.no, iz.gorulme + 1))
+            elif (iz.gorulme >= 3 and self.no - iz.son <= a.hafiza
+                  and not any(_ortusur(c.kutu, iz.kutu) for c in adaylar)
+                  and _benzer(yumusak[_dilim(iz.kutu)], iz.yama) >= a.benzerlik):
+                kalan.append(iz)
+                duran.append(Aday(iz.kutu, False))
+        self.izler = kalan + [Iz(c.kutu, yumusak[_dilim(c.kutu)].copy(), self.no) for c in bos]
+        return duran
