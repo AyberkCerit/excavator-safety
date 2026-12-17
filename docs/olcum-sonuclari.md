@@ -246,5 +246,6 @@ Gazebo için aday yöntem: kamera yüksekliği ve eğiminden yer düzlemiyle uza
 | | | yerden | 0,98 m | %89 | %0 |
 
 - Eğilen işçide yerden yöntemi yaklaşık 1 m yakın gösteriyor; hata güvenli yönde.
-- Oranlar yalnız yeleğin bulunduğu konumlardandır. Bulunamayan konumların nedeni incelenmedi.
+- Oranlar yalnız yeleğin bulunduğu konumlardandır.
+- Bulunamayan 22 konumun hepsi ön kamerada. 21'inde işçi ekskavatörün kolunun arkasında tamamen ya da büyük ölçüde gizli, 1'inde (eğilen, 2,5 m) yelek kısmen kovanın arkasında. Hiçbirini başka kamera da görmüyor: kolun arkası kör nokta.
 - Koşullar elverişli: zemin düz, kamera yüksekliği ve eğimi tam biliniyor, yelek altı sahnede de formülde de 0,9 m, yelek malzemesi hafif ışıyor. Gerçek sahada hata daha büyük olur.
