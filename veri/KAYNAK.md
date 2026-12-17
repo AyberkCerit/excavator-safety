@@ -15,7 +15,7 @@ Lisans, arşivdeki COCO dosyalarının `licenses` alanından okundu (`CC BY 4.0`
 - Seçimde yalnız sarı makineli kareler var. Setlerde yelekli insanla turuncu makinenin birlikte olduğu kare bulunamadı.
 - `etiketler.json`: kare başına ışık, makine rengi, yakın/uzak durumu, ayar/ölçüm bölümü ve kutular.
 
-- `ornek/`: `analiz.ipynb` için train bölümünden seçilen 6 net kare: construction-safety 246 (`yakin`), 423 (`iki_uzaklik`), 957 (`orta`), 824 (`los_1`), 907 (`los_2`) ve excavators 2191 (`uzak`).
+- `ornek/`: `analiz.ipynb` için seçilen 6 saha karesi (2026-12-17'de yakın plan fotoğrafların yerine geniş açılı olanlar kondu). construction-safety train: 285 (`yakin`), 448 (`orta`), 181 (`uzak`), 824 (`los_1`), 907 (`los_2`). CrowdTrack 0030, kare 269 (`iki_uzaklik`, 1280x720, Apache-2.0). Sonuca bakılarak seçildiler; başarı ölçüsü değildir.
 - `deneme/`: construction-safety valid ve test bölümlerinden rastgele alınan 20 yelekli kare (tohum 2026). Sonuca bakılarak seçilmedi.
 - `alanlar.json`: 23 karede makinenin çevresi, Ayberk'in elle çizimi (2026-12-17).
 
