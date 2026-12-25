@@ -352,6 +352,8 @@ class Ayar:
     dikkat: float = 3.0
     tehlike: float = 1.5
     on_isleme: bool = True
+    yumusatma: bool = True
+    morfoloji: bool = True
     watershed: bool = False
     yelek_kapama: float = 1.0
     makine_kapama: float = 1.0
@@ -443,7 +445,7 @@ def isle(goruntu, ayar, alanlar=None):
     on = bgr
     if ayar.on_isleme:
         on, uygulanan = on_isle(bgr)
-    yumusak = yumusat(on)
+    yumusak = yumusat(on) if ayar.yumusatma else on
 
     # Maske
     yelek_m = renk_maskesi(yumusak, ayar, "yelek")
@@ -453,7 +455,9 @@ def isle(goruntu, ayar, alanlar=None):
     if ayar.mod in ("makine_ustu", "kamera") or alanlar:
         makine_m = np.zeros_like(makine_m)
     k = cekirdek_boyu(bgr)
-    temiz_yelek, temiz_makine = temizle(yelek_m, k), temizle(makine_m, k)
+    temiz_yelek, temiz_makine = yelek_m, makine_m
+    if ayar.morfoloji:
+        temiz_yelek, temiz_makine = temizle(yelek_m, k), temizle(makine_m, k)
     temiz_yelek = kapat(temiz_yelek, k, ayar.yelek_kapama)
     temiz_makine = kapat(temiz_makine, k, ayar.makine_kapama)
     yelekler, makineler = ayir(temiz_yelek, temiz_makine, ayar.sekil)
