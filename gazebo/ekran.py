@@ -36,7 +36,8 @@ def birlestir(sonuclar):
         resimler = []
         for ad in satir:
             r = cv2.resize(sonuclar[ad].ara["sonuc"], (640, 480), interpolation=cv2.INTER_AREA)
-            cv2.putText(r, YAZI[ad], (530, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (60, 60, 60), 2, cv2.LINE_AA)
+            for yazi_rengi, kalin in (((40, 40, 40), 5), ((255, 255, 255), 2)):
+                cv2.putText(r, YAZI[ad], (530, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, yazi_rengi, kalin, cv2.LINE_AA)
             cv2.rectangle(r, (0, 0), (639, 479), (255, 255, 255), 1)
             resimler.append(r)
         satirlar.append(np.hstack(resimler))
@@ -48,3 +49,11 @@ def birlestir(sonuclar):
     yazi = "ISCI GORUNMUYOR" if metre is None else f"{genel.upper()}   en yakin {metre:.1f} m ({YAZI[ad]})"
     cv2.putText(serit, yazi, (20, 44), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 3, cv2.LINE_AA)
     return np.vstack([serit, *satirlar])
+
+
+def duraklat(resim):
+    r = resim.copy()
+    r[:SERIT] = (110, 110, 110)
+    cv2.putText(r, "GAZEBO DURAKLATILDI", (20, 44), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 3,
+                cv2.LINE_AA)
+    return r

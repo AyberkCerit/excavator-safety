@@ -45,3 +45,16 @@ def test_sahnede_dort_kamera_var():
     kok = ET.fromstring(sahne_yap.sahne())
     assert [k.get("type") for k in kok.iter("sensor")] == ["camera"] * 4
     assert {m.get("name") for m in kok.iter("model")} >= set(sahne_yap.ISCILER) | {sahne_yap.EGIK}
+
+
+def test_gorsel_dosyalari_var():
+    kok = ET.fromstring(sahne_yap.sahne())
+    yollar = [e.text for t in ("uri", "albedo_map", "normal_map") for e in kok.iter(t)]
+    assert yollar and all((Path(sahne_yap.__file__).parent / y).exists() for y in yollar)
+
+
+def test_yelek_olcusu_degismedi():
+    v = np.array([[float(k) for k in s.split()[1:]] for s in
+                  (sahne_yap.gorsel_yap.KLASOR / "isci_yelek.obj").read_text().splitlines() if s.startswith("v ")])
+    assert v.min(0) == pytest.approx([-0.13, -0.22, 0.9], abs=0.005)
+    assert v.max(0) == pytest.approx([0.13, 0.22, 1.5], abs=0.005)

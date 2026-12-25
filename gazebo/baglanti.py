@@ -5,6 +5,7 @@ import sys
 import time
 from pathlib import Path
 
+os.environ.setdefault("GZ_IP", "127.0.0.1")  # ağ kopabilir
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 sys.path.append("/usr/lib/python3/dist-packages")
@@ -24,6 +25,14 @@ def ayar_yap():
     return pl.Ayar(pl.profilleri_yukle(KOK / "profiller.json"), sekil=sekil,
                    oranlar=pl.modeli_yukle(KOK / "renk_modeli.npz"), mod="kamera",
                    odak=sy.odak, kamera_yukseklik=sy.YUKSEKLIK, kamera_egim=sy.EGIM)
+
+
+class GoruntuYok(RuntimeError):
+    pass
+
+
+class GazeboKapandi(RuntimeError):
+    pass
 
 
 class Gazebo:
@@ -47,8 +56,10 @@ class Gazebo:
         hedef = {a: n + kare for a, n in (self.gorulen if sirada else self.sayac).items()}
         son = time.time() + sure
         while any(self.sayac[a] < n for a, n in hedef.items()):
-            if time.time() > son or self.surec.poll() is not None:
-                raise RuntimeError("Gazebo'dan goruntu gelmedi")
+            if self.surec.poll() is not None:
+                raise GazeboKapandi("Gazebo kapandi")
+            if time.time() > son:
+                raise GoruntuYok("Gazebo'dan goruntu gelmedi")
             time.sleep(0.005)
         self.gorulen = dict(self.sayac)
         return dict(self.kareler)

@@ -249,3 +249,18 @@ Gazebo için aday yöntem: kamera yüksekliği ve eğiminden yer düzlemiyle uza
 - Oranlar yalnız yeleğin bulunduğu konumlardandır.
 - Bulunamayan 22 konumun hepsi ön kamerada. 21'inde işçi ekskavatörün kolunun arkasında tamamen ya da büyük ölçüde gizli, 1'inde (eğilen, 2,5 m) yelek kısmen kovanın arkasında. Hiçbirini başka kamera da görmüyor: kolun arkası kör nokta.
 - Koşullar elverişli: zemin düz, kamera yüksekliği ve eğimi tam biliniyor, yelek altı sahnede de formülde de 0,9 m, yelek malzemesi hafif ışıyor. Gerçek sahada hata daha büyük olur.
+
+### Görselleştirilmiş sahne (2026-12-17)
+
+Yukarıdaki tablo eski, düz renkli sahnenindir. Doku, gökyüzü, ayrıntılı ekskavatör ve işçi modelleri eklendikten sonra aynı 360 konum yeniden ölçüldü; işçi bulma kodu ve eşikler aynı.
+
+| | Bulunan (eski → yeni) | Yöntem | Ort. hata | Seviye doğru | Olduğundan güvenli |
+|---|---|---|---|---|---|
+| Ayakta | 171 → 171/180 | yelek boyu | 0,94 → 0,90 m | %78 → %82 | %2 → %2 |
+| | | yerden | 0,19 → 0,19 m | %99 → %99 | %1 → %1 |
+| Eğilen | 167 → 168/180 | yelek boyu | 0,72 → 0,74 m | %73 → %69 | %22 → %29 |
+| | | yerden | 0,98 → 0,97 m | %89 → %89 | %0 → %0 |
+
+- Eski eğilen işçi modelinin kolu yoktu. Yeni modelde kollar yeleğin bir kısmını örtüyor, yelek boyu yöntemi bu yüzden işçiyi daha uzak sanıyor.
+- İlk yeni model yuvarlak yelekliydi ve iki ayakta konumu kaybettirdi; yelek eski ölçüsüne yakınlaştırılınca ikisi de bulundu. Sahne bu ölçüme bakılarak düzeltildi, bağımsız bir sınama değildir.
+- İşçisiz sahnede 10 denemede dört kamerada da yanlış bulma yok.

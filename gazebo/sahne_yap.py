@@ -1,6 +1,8 @@
 import math
 from pathlib import Path
 
+import gorsel_yap
+
 EN, BOY = 960, 720
 GORUS = 1.75
 YUKSEKLIK, EGIM = 3.0, 0.6
@@ -10,73 +12,61 @@ ISCILER = {"isci_1": (9, 1.5), "isci_2": (-1, 8), "isci_3": (-7, -4)}
 EGIK = "isci_egik"
 SAKLI = (0, 0, -20)
 
-SARI, KOYU, GRI = (0.95, 0.6, 0.05), (0.1, 0.1, 0.11), (0.45, 0.45, 0.47)
 YELEK, SERIT = (0.72, 1.0, 0.08), (0.8, 0.8, 0.8)
-PANTOLON, TEN, BARET = (0.1, 0.12, 0.25), (0.8, 0.6, 0.5), (0.95, 0.95, 0.95)
+TEN, BARET = (0.8, 0.6, 0.5), (0.95, 0.95, 0.95)
+
+# Çevre: ad, x, y, yön
+CEVRE = [("yigin_1", 8, -7, 0), ("yigin_2", -10, 6, 0), ("konteyner", 3, 13, 0), ("bariyer", -14, -2, 0),
+         ("borular", -10.5, -10.5, 0.8), ("malzeme", 10.5, 10.5, -0.7)]
+KONILER = [(6.6, -5.4), (6.1, -7.2), (7.0, -9.2), (-7.4, 7.0), (-8.6, 8.8), (-7.9, -8.6), (-9.3, -7.6)]
+AGACLAR = [(-34, 30, 1.5), (-29, 33, 1.2), (-22, 34, 1.6), (-36, 8, 1.4), (-35, -9, 1.7), (-31, -21, 1.3),
+           (-12, 36, 1.3), (14, -35, 1.6), (4, -33, 1.3), (-9, -36, 1.5), (-20, -33, 1.4), (33, -24, 1.5),
+           (36, -12, 1.3), (35, 3, 1.6)]
 
 odak = 0.5 / math.tan(GORUS / 2) * EN / BOY
 
 
-def renk(r, isima=0.0):
+def malzeme(r=(1, 1, 1), doku=None, normal=None, puruz=0.8, metal=0.0, isima=0.0):
     m = " ".join(f"{k:.3f}" for k in r) + " 1"
     e = " ".join(f"{k * isima:.3f}" for k in r) + " 1"
-    return (f"<material><ambient>{m}</ambient><diffuse>{m}</diffuse>"
-            f"<specular>0.05 0.05 0.05 1</specular><emissive>{e}</emissive></material>")
+    h = f"<albedo_map>gorsel/{doku}</albedo_map>" if doku else ""
+    h += f"<normal_map>gorsel/{normal}</normal_map>" if normal else ""
+    return (f"<material><ambient>{m}</ambient><diffuse>{m}</diffuse><specular>0.2 0.2 0.2 1</specular>"
+            f"<emissive>{e}</emissive><pbr><metal>{h}<roughness>{puruz}</roughness>"
+            f"<metalness>{metal}</metalness></metal></pbr></material>")
 
 
-def parca(ad, konum, sekil, r, donus=(0, 0, 0), isima=0.0):
-    if len(sekil) == 3:
-        g = f"<box><size>{sekil[0]} {sekil[1]} {sekil[2]}</size></box>"
-    elif len(sekil) == 2:
-        g = f"<cylinder><radius>{sekil[0]}</radius><length>{sekil[1]}</length></cylinder>"
-    else:
-        g = f"<sphere><radius>{sekil[0]}</radius></sphere>"
-    p = " ".join(f"{k:.3f}" for k in (*konum, *donus))
-    return (f'<visual name="{ad}"><pose>{p}</pose><geometry>{g}</geometry>'
-            f"{renk(r, isima)}</visual>")
+def ag(ad, m, olcek=1.0, golge=True):
+    return (f'<visual name="{ad}"><cast_shadows>{str(golge).lower()}</cast_shadows><geometry><mesh>'
+            f"<uri>gorsel/{ad}.obj</uri><scale>{olcek} {olcek} {olcek}</scale></mesh></geometry>{m}</visual>")
 
 
-def model(ad, konum, icerik):
+def model(ad, konum, icerik, yon=0.0):
     p = " ".join(f"{k:.3f}" for k in konum)
-    return (f'<model name="{ad}"><static>true</static><pose>{p} 0 0 0</pose>'
+    return (f'<model name="{ad}"><static>true</static><pose>{p} 0 0 {yon:.3f}</pose>'
             f'<link name="govde">{icerik}</link></model>\n')
 
 
-def isci(ad, konum):
-    g = [parca("bacak_sol", (0, 0.1, 0.45), (0.17, 0.15, 0.9), PANTOLON),
-         parca("bacak_sag", (0, -0.1, 0.45), (0.17, 0.15, 0.9), PANTOLON),
-         parca("yelek", (0, 0, 1.2), (0.26, 0.44, 0.6), YELEK, isima=0.55),
-         parca("kol_sol", (0, 0.28, 1.17), (0.06, 0.6), PANTOLON),
-         parca("kol_sag", (0, -0.28, 1.17), (0.06, 0.6), PANTOLON),
-         parca("bas", (0, 0, 1.62), (0.11,), TEN),
-         parca("baret", (0, 0, 1.70), (0.13,), BARET)]
-    g += [parca(f"serit_{i}", (0, 0, z), (0.27, 0.45, 0.05), SERIT) for i, z in enumerate((1.05, 1.3))]
-    return model(ad, konum, "".join(g))
-
-
-def isci_egik(ad, konum):
-    g = [parca("bacak", (0, 0, 0.2), (0.45, 0.34, 0.4), PANTOLON),
-         parca("yelek", (0.05, 0, 0.65), (0.28, 0.44, 0.5), YELEK, (0, 0.5, 0), 0.55),
-         parca("bas", (0.28, 0, 0.98), (0.11,), TEN),
-         parca("baret", (0.30, 0, 1.05), (0.13,), BARET)]
+def isci(ad, konum, durus="isci"):
+    kumas = malzeme(doku="kumas.jpg", puruz=0.95)
+    g = [ag(f"{durus}_yelek", malzeme(YELEK, puruz=0.9, isima=0.55)),
+         ag(f"{durus}_pantolon", kumas), ag(f"{durus}_kol", kumas),
+         ag(f"{durus}_bot", malzeme((0.16, 0.11, 0.07))), ag(f"{durus}_eldiven", malzeme((0.12, 0.12, 0.13))),
+         ag(f"{durus}_ten", malzeme(TEN, puruz=0.7)), ag(f"{durus}_baret", malzeme(BARET, puruz=0.35))]
+    if durus == "isci":
+        g.append(ag("isci_serit", malzeme(SERIT, puruz=0.5)))
     return model(ad, konum, "".join(g))
 
 
 def ekskavator():
-    g = []
-    for i, y in enumerate((0.95, -0.95)):
-        g.append(parca(f"palet_{i}", (0, y, 0.4), (3.4, 0.5, 0.8), KOYU))
-    g += [parca("sasi", (0, 0, 0.85), (1.6, 1.5, 0.3), GRI),
-          parca("govde_ust", (-0.45, 0, 1.45), (2.1, 2.0, 0.9), SARI),
-          parca("kabin", (0.35, 0.5, 2.0), (1.1, 0.9, 1.6), SARI),
-          parca("cam_on", (0.91, 0.5, 2.1), (0.02, 0.75, 1.1), KOYU),
-          parca("cam_yan", (0.35, 0.96, 2.2), (0.8, 0.02, 0.8), KOYU),
-          parca("bom", (1.75, -0.45, 2.2), (2.5, 0.28, 0.38), SARI, (0, -0.55, 0)),
-          parca("kol", (3.2, -0.45, 2.1), (0.26, 0.24, 1.9), SARI, (0, 0.25, 0)),
-          parca("kova", (2.95, -0.45, 1.0), (0.6, 0.8, 0.55), GRI)]
+    g = [ag("eks_sari", malzeme(doku="sari.jpg", puruz=0.55)), ag("eks_koyu", malzeme(doku="koyu.jpg", puruz=0.7)),
+         ag("eks_celik", malzeme(doku="celik.jpg", puruz=0.6, metal=0.3)),
+         ag("eks_cam", malzeme((0.05, 0.08, 0.1), puruz=0.1)),
+         ag("eks_mil", malzeme((0.6, 0.6, 0.62), puruz=0.35, metal=0.5))]
     for ad, yon in YONLER.items():
         x, y = KAMERA_YERI[ad]
-        g.append(parca(f"direk_{ad}", (x * 0.9, y * 0.9, 2.45), (0.03, 1.1), KOYU))
+        g.append(f'<visual name="direk_{ad}"><pose>{x * 0.9:.3f} {y * 0.9:.3f} 2.45 0 0 0</pose><geometry><cylinder>'
+                 f"<radius>0.03</radius><length>1.1</length></cylinder></geometry>{malzeme((0.1, 0.1, 0.11))}</visual>")
         g.append(f'<sensor name="kamera_{ad}" type="camera"><pose>{x} {y} {YUKSEKLIK} 0 {EGIM} {yon:.4f}</pose>'
                  f"<topic>/kamera/{ad}</topic><update_rate>10</update_rate><always_on>1</always_on>"
                  f"<camera><horizontal_fov>{GORUS}</horizontal_fov><image><width>{EN}</width>"
@@ -85,24 +75,49 @@ def ekskavator():
     return model("ekskavator", (0, 0, 0), "".join(g))
 
 
+def cevre():
+    toprak = malzeme((0.8, 0.72, 0.64), "toprak.jpg", "toprak_n.jpg", 0.95)
+    beton, tahta = malzeme(doku="beton.jpg", puruz=0.9), malzeme(doku="tahta.jpg", puruz=0.85)
+    govde = {"yigin_1": ag("yigin_1", toprak), "yigin_2": ag("yigin_2", toprak),
+             "konteyner": ag("konteyner", malzeme(doku="konteyner.jpg", puruz=0.6))
+             + ag("konteyner_detay", malzeme((0.55, 0.55, 0.56), puruz=0.5)),
+             "bariyer": ag("bariyer", beton), "borular": ag("borular", beton),
+             "malzeme": ag("tahta", tahta) + ag("briket", malzeme((0.85, 0.85, 0.85), "beton.jpg", puruz=0.95))}
+    m = [model(a, (x, y, 0), govde[a], yon) for a, x, y, yon in CEVRE]
+    koni = (ag("koni", malzeme((0.85, 0.16, 0.06), puruz=0.6), golge=True)
+            + ag("koni_serit", malzeme((0.9, 0.9, 0.9), puruz=0.4)))
+    m += [model(f"koni_{i}", (x, y, 0), koni) for i, (x, y) in enumerate(KONILER)]
+
+    # Uzak çevre
+    cit = ag("cit", malzeme(doku="cit.jpg", puruz=0.6)) + ag("cit_direk", malzeme((0.3, 0.3, 0.32)))
+    for i, yon in enumerate((0, math.pi / 2, math.pi, -math.pi / 2)):
+        m.append(model(f"cit_{i}", (-27 * math.sin(yon), 27 * math.cos(yon), 0), cit, yon))
+    m.append(model("bina", (24, 38, 0), ag("bina", malzeme((0.9, 0.9, 0.9), "beton.jpg", puruz=0.9)), -0.3))
+    m += [model(f"agac_{i}", (x, y, 0), ag("agac_yaprak", malzeme(doku="yaprak.jpg", puruz=1), o)
+                + ag("agac_govde", malzeme((0.2, 0.15, 0.1)), o), i * 1.3)
+          for i, (x, y, o) in enumerate(AGACLAR)]
+
+    # Zemin
+    y = -gorsel_yap.ORTA / 2
+    for a, d in (("orta", "orta.jpg"), ("dis", "toprak.jpg")):
+        m.append(model(f"yer_{a}", (y, y, 0), ag(a, malzeme(doku=d, normal="toprak_n.jpg" if a == "dis" else None,
+                                                             puruz=0.95), golge=False)))
+    return "".join(m)
+
+
 def sahne():
+    if not (gorsel_yap.KLASOR / "dis.obj").exists():
+        gorsel_yap.uret()
     eklenti = "".join(f'<plugin filename="gz-sim-{d}-system" name="gz::sim::systems::{s}"/>\n'
                       for d, s in (("physics", "Physics"), ("user-commands", "UserCommands"),
                                    ("scene-broadcaster", "SceneBroadcaster")))
-    cevre = [("toprak_1", (8, -7, 0), (1.8,), (0.42, 0.31, 0.2)),
-             ("toprak_2", (-10, 6, 0), (2.4,), (0.4, 0.3, 0.2)),
-             ("konteyner", (3, 13, 1.3), (6, 2.4, 2.6), (0.15, 0.3, 0.5)),
-             ("duvar", (-14, -2, 1), (0.3, 14, 2), (0.6, 0.58, 0.55))]
-    modeller = "".join(model(a, (0, 0, 0), parca("v", p, s, r)) for a, p, s, r in cevre)
-    modeller += "".join(isci(a, (x, y, 0)) for a, (x, y) in ISCILER.items())
-    modeller += isci_egik(EGIK, SAKLI)
+    isciler = "".join(isci(a, (x, y, 0)) for a, (x, y) in ISCILER.items()) + isci(EGIK, SAKLI, "egik")
     return f"""<?xml version="1.0"?>
 <sdf version="1.11"><world name="santiye">
 {eklenti}<plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
-<light type="directional" name="gunes"><cast_shadows>true</cast_shadows><pose>0 0 10 0 0 0</pose><diffuse>0.9 0.9 0.88 1</diffuse><direction>-0.4 0.3 -0.9</direction></light>
-<scene><ambient>0.55 0.55 0.55 1</ambient><background>0.7 0.8 0.95 1</background></scene>
-<model name="yer"><static>true</static><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>80 80</size></plane></geometry>{renk((0.45, 0.4, 0.33))}</visual></link></model>
-{ekskavator()}{modeller}</world></sdf>
+<light type="directional" name="gunes"><cast_shadows>true</cast_shadows><pose>0 0 10 0 0 0</pose><diffuse>1 0.96 0.88 1</diffuse><specular>0.4 0.4 0.4 1</specular><direction>-0.4 0.3 -0.9</direction></light>
+<scene><ambient>0.55 0.56 0.6 1</ambient><background>0.7 0.8 0.95 1</background><grid>false</grid><sky></sky></scene>
+{ekskavator()}{cevre()}{isciler}</world></sdf>
 """
 
 
